@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#dc2626" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Quizify" />
+  <title>Quizify — Mobile-First MCQ App &amp; Study Book</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .app-shell-panel {
+      background: linear-gradient(180deg, #131318 0%, #0f0f13 100%);
+    }
+    .crimson-surface {
+      background: linear-gradient(145deg, #1b070a 0%, #121216 65%);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111114;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #7f1d1d;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #dc2626;
+    }
+    .option-card {
+      transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100 antialiased selection:bg-red-600 selection:text-white">
+
+  <!-- Top Red & Black App Bar -->
+  <header class="sticky top-0 z-40 bg-[#0c0c0f]/95 backdrop-blur border-b-2 border-red-700/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <button type="button" onclick="app.switchTab('quiz')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-red-950 border border-red-500/70 flex items-center justify-center font-black text-base tracking-tight text-white shadow-lg shadow-red-950/80 group-hover:border-red-400 transition">
+          QF
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-lg sm:text-xl tracking-tight text-white">Quiz<span class="text-red-500">ify</span></span>
+            <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest rounded-md bg-red-950 text-red-300 border border-red-700/60">1,250+ MCQs</span>
+          </div>
+          <p class="text-[11px] text-zinc-400 hidden sm:block">Low to Extreme • Science, Maths, English Grammar, Reasoning &amp; GK + 1,000+ Random Quiz</p>
+        </div>
+      </button>
+
+      <!-- Desktop Tab Switcher + Install App Button -->
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-install-pwa" onclick="app.installPwa()" class="hidden px-3 py-2 rounded-xl bg-red-950/90 hover:bg-red-900 text-red-200 border border-red-600/70 text-xs font-extrabold transition">
+          Install App
+        </button>
+
+        <nav aria-label="Primary App Navigation" class="hidden md:flex items-center gap-1 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
+          <button type="button" id="desk-tab-quiz" onclick="app.switchTab('quiz')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-red-600 text-white shadow transition">
+            Quiz
+          </button>
+          <button type="button" id="desk-tab-book" onclick="app.switchTab('book')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
+            Book
+          </button>
+          <button type="button" id="desk-tab-create" onclick="app.switchTab('create')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
+            Create
+          </button>
+          <button type="button" id="desk-tab-stats" onclick="app.switchTab('stats')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
+            Stats
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="quizify-toast" class="hidden fixed top-20 right-4 z-50 max-w-sm px-4 py-3 rounded-xl bg-[#1a080b] border-2 border-red-500 text-white text-xs sm:text-sm font-bold shadow-2xl">
+    <span id="quizify-toast-text"></span>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7 pb-24 md:pb-10 space-y-5">
+
+    <!-- Shared Filter & Session Control Bar (Shown on Quiz & Book tabs) -->
+    <section id="shared-filter-panel" class="app-shell-panel rounded-2xl border border-zinc-800/90 p-4 sm:p-6 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-zinc-800/80">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white">
+              Quizify Red &amp; Black MCQ App
+            </h1>
+            <span id="active-custom-banner" class="hidden px-2.5 py-0.5 rounded-md bg-red-600/25 border border-red-500 text-rose-200 text-[11px] font-extrabold">
+              Custom Deck Active
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">
+            50 core MCQs per subject (Science, Maths, English Grammar, Reasoning, GK) + <span class="text-red-400 font-semibold">1,000+ Random Quiz MCQs</span> across <span class="text-red-400 font-semibold">Low</span>, <span class="text-red-400 font-semibold">Medium</span>, <span class="text-red-400 font-semibold">High</span>, and <span class="text-red-400 font-semibold">Extreme</span>. Every answer reveals a brief explanation immediately.
+          </p>
+        </div>
+
+        <!-- Live Score & Streak Counters -->
+        <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+          <div class="px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center gap-1.5">
+            <span class="text-zinc-400">Score:</span>
+            <span id="stat-score" class="text-red-400 font-mono text-sm">0 / 0</span>
+          </div>
+          <div class="px-3 py-2 rounded-xl bg-zinc-950 border border-red-900/70 flex items-center gap-1.5">
+            <span class="text-zinc-400">Streak:</span>
+            <span id="stat-streak" class="text-rose-400 font-mono text-sm">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subject Tabs -->
+      <div class="mt-4">
+        <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Subject Filter (50 Core MCQs Each + 1,000+ Random Quiz)</label>
+        <div id="subject-tabs" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Difficulty Pills & Session Controls -->
+      <div class="mt-4 grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+        <div class="md:col-span-5">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Difficulty Tier</label>
+          <div id="difficulty-pills" class="flex flex-wrap gap-1.5 sm:gap-2"></div>
+        </div>
+
+        <div class="md:col-span-2">
+          <label for="session-length" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Length</label>
+          <select id="session-length" onchange="app.rebuildSession(false)" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-zinc-100 text-xs sm:text-sm font-semibold focus:border-red-500 focus:outline-none">
+            <option value="10">10 MCQs</option>
+            <option value="20">20 MCQs</option>
+            <option value="50" selected>50 MCQs</option>
+            <option value="100">100 MCQs</option>
+            <option value="all">All Matching</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-2">
+          <label for="timer-mode" class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Timer</label>
+          <select id="timer-mode" onchange="app.configureTimer()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-zinc-100 text-xs sm:text-sm font-semibold focus:border-red-500 focus:outline-none">
+            <option value="off" selected>Off (Relaxed)</option>
+            <option value="30">30s / Question</option>
+            <option value="60">60s / Question</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-3 flex items-center gap-2">
+          <button type="button" onclick="app.rebuildSession(true)" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-extrabold transition shadow-md shadow-red-950/70">
+            Start / Shuffle
+          </button>
+          <button type="button" onclick="app.resetCurrentSession()" title="Reset current session attempts, timer, and return to Q1" class="px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-red-950/70 text-red-200 hover:text-white border border-red-800/80 text-xs font-extrabold transition whitespace-nowrap">
+            Reset Quiz
+          </button>
+          <button type="button" onclick="app.exitCustomDeck()" id="btn-exit-custom" title="Return to 250-MCQ Bank" class="hidden px-3 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-red-300 border border-zinc-800 text-xs font-bold transition">
+            250 Bank
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: QUIZ ==================== -->
+    <section id="tab-quiz" class="space-y-6">
+      <!-- Dedicated Random Quiz (1,000+ Questions) Section -->
+      <div id="random-quiz-section" class="crimson-surface rounded-2xl border-2 border-red-700/75 p-4 sm:p-6 shadow-xl space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-black uppercase tracking-widest">
+                Random Quiz Hub
+              </span>
+              <span id="random-bank-count-badge" class="px-2.5 py-0.5 rounded-md bg-zinc-950 border border-red-700/60 font-mono text-xs font-bold text-red-300">
+                1,000+ MCQs Ready
+              </span>
+            </div>
+            <h2 class="text-lg sm:text-2xl font-black tracking-tight text-white">
+              Random Quiz (1,000+ Questions)
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-300">
+              Instant shuffled rounds drawn from <span id="random-bank-desc-count" class="text-red-400 font-bold">1,000+</span> unique MCQs across Science, Maths, English Grammar, Reasoning, and GK from Low to Extreme—each with 4 options and a brief answer.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <label for="random-round-size" class="sr-only">Random Quiz Round Size</label>
+            <select id="random-round-size" class="px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-white text-xs sm:text-sm font-bold focus:border-red-500 focus:outline-none">
+              <option value="15">15 Random Qs</option>
+              <option value="25" selected>25 Random Qs</option>
+              <option value="50">50 Random Qs</option>
+              <option value="100">100 Random Qs</option>
+              <option value="all">All 1,000+ Random Qs</option>
+            </select>
+            <button type="button" onclick="app.startRandomQuizSession()" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-black transition shadow-lg shadow-red-950/80">
+              Start Random Quiz
+            </button>
+            <button type="button" onclick="app.browseRandomInBook()" class="px-3.5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-red-200 border border-red-800/70 text-xs sm:text-sm font-bold transition">
+              View in Book
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Front Page Individual Subject Sections -->
+      <div id="front-subject-sections" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <div>
+            <h2 class="text-base sm:text-xl font-black tracking-tight text-white">
+              Individual Subject Sections
+            </h2>
+            <p class="text-xs sm:text-sm text-zinc-400">
+              Jump directly into Science, Maths, English Grammar, Reasoning, or GK with its own Low–Extreme difficulty breakdown, quiz launcher, and book view.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="app.resetFilters()" class="px-3 py-1.5 rounded-xl bg-zinc-950 hover:bg-red-950/60 text-red-300 hover:text-white border border-red-800/70 text-xs font-extrabold transition">
+              Reset Filters
+            </button>
+            <button type="button" onclick="app.clearFilters()" class="px-3 py-1.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 border border-zinc-800 text-xs font-bold transition">
+              All 250 MCQs
+            </button>
+          </div>
+        </div>
+
+        <div id="subject-sections-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+        <div id="custom-subject-sections-wrap" class="hidden space-y-3 pt-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-red-400">
+              Your Custom Quizify Sections
+            </h3>
+            <button type="button" onclick="app.switchTab('create')" class="text-xs font-extrabold text-red-300 hover:text-white underline">
+              + New Deck
+            </button>
+          </div>
+          <div id="custom-subject-sections-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+
+      <div id="quiz-empty-state" class="hidden app-shell-panel rounded-2xl border border-red-900/60 p-8 text-center space-y-3">
+        <p class="text-lg font-extrabold text-red-400">No MCQs match this exact filter combination.</p>
+        <p class="text-sm text-zinc-400">Try selecting "All Levels" or switching subjects to load questions.</p>
+        <button type="button" onclick="app.clearFilters()" class="mt-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-bold transition">
+          Show All 250 MCQs
+        </button>
+      </div>
+
+      <div id="quiz-card" class="app-shell-panel rounded-2xl border border-zinc-800 overflow-hidden shadow-2xl">
+        <div class="w-full h-2 bg-zinc-950">
+          <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-red-700 via-red-500 to-rose-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="p-4 sm:p-8 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="q-index-badge" class="px-3 py-1 rounded-lg bg-zinc-950 border border-zinc-800 font-mono text-xs font-bold text-zinc-200">
+                Q 1 / 50
+              </span>
+              <span id="q-subject-badge" class="px-3 py-1 rounded-lg bg-red-950/90 border border-red-700/60 text-red-300 text-xs font-extrabold uppercase tracking-wider">
+                Science
+              </span>
+              <span id="q-diff-badge" class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider border">
+                Low
+              </span>
+              <span id="q-timer-badge" class="hidden px-3 py-1 rounded-lg bg-red-950 border border-red-500/80 font-mono text-xs font-extrabold text-rose-200">
+                30s
+              </span>
+            </div>
+
+            <button type="button" id="btn-show-answer" onclick="app.showAnswerNow()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-red-950/60 text-red-300 hover:text-white border border-red-800/70 text-xs font-bold transition">
+              Show Answer (H)
+            </button>
+          </div>
+
+          <h2 id="q-prompt" class="text-lg sm:text-2xl font-extrabold text-white leading-snug">
+            Loading question...
+          </h2>
+
+          <div id="q-options" class="grid grid-cols-1 gap-3"></div>
+
+          <div id="q-brief-box" class="hidden rounded-2xl border-2 p-4 sm:p-5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="q-verdict-badge" class="px-2.5 py-1 rounded-md text-xs font-black uppercase tracking-wider">
+                Correct
+              </span>
+              <span id="q-correct-line" class="text-xs sm:text-sm font-bold text-white"></span>
+            </div>
+            <p id="q-brief-text" class="text-sm leading-relaxed pt-1"></p>
+          </div>
+
+          <div class="pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button type="button" id="btn-prev-q" onclick="app.prevQuestion()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-zinc-950 hover:bg-zinc-900 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-200 border border-zinc-800 text-xs sm:text-sm font-bold transition">
+                Previous
+              </button>
+              <button type="button" id="btn-next-q" onclick="app.nextQuestion()" class="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-extrabold transition shadow-md shadow-red-950/60">
+                Next Question
+              </button>
+            </div>
+            <p class="text-[11px] text-zinc-500 hidden lg:block">
+              Keys: <span class="text-zinc-300 font-mono">1-4</span> or <span class="text-zinc-300 font-mono">A-D</span> to answer • <span class="text-zinc-300 font-mono">H</span> show answer • <span class="text-zinc-300 font-mono">←/→</span> or <span class="text-zinc-300 font-mono">Enter</span> navigate
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BOOK ==================== -->
+    <section id="tab-book" class="hidden space-y-5">
+      <div class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex-1">
+          <label for="book-search" class="sr-only">Search MCQs and brief answers</label>
+          <input id="book-search" type="text" oninput="app.renderBook()" placeholder="Search across questions, options, or brief answers..." class="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none" />
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-toggle-all-answers" onclick="app.toggleAllBookAnswers()" class="px-4 py-2.5 rounded-xl bg-red-950 hover:bg-red-900 text-red-200 border border-red-700/60 text-xs sm:text-sm font-bold transition whitespace-nowrap">
+            Hide Brief Answers
+          </button>
+          <span id="book-count-badge" class="px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 font-mono text-xs font-bold text-red-400 whitespace-nowrap">
+            250 Shown
+          </span>
+        </div>
+      </div>
+
+      <div id="book-list" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: CREATE ==================== -->
+    <section id="tab-create" class="hidden space-y-6">
+      <form id="create-quizify-form" onsubmit="app.saveCustomQuizify(event)" class="app-shell-panel rounded-2xl border border-zinc-800 p-5 sm:p-7 space-y-6 shadow-xl">
+        <div class="border-b border-zinc-800 pb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">Create Custom Quizify Deck</h2>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-0.5">Add 4-option MCQs with brief answers, save to localStorage, and launch immediately.</p>
+          </div>
+          <span class="px-3 py-1 rounded-lg bg-red-950 border border-red-700/60 text-xs font-mono font-bold text-red-300">
+            Local Storage Enabled
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="quizify-title-input" class="block text-xs font-extrabold uppercase tracking-wider text-red-400 mb-1.5">
+              Quizify *
+            </label>
+            <input id="quizify-title-input" name="quizify" type="text" required placeholder="e.g., Quizify Rapid Revision" class="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="builder-subject" class="block text-xs font-extrabold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Subject
+            </label>
+            <select id="builder-subject" class="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none">
+              <option value="Science">Science</option>
+              <option value="Maths">Maths</option>
+              <option value="English Grammar">English Grammar</option>
+              <option value="Reasoning">Reasoning</option>
+              <option value="GK">GK</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="builder-difficulty" class="block text-xs font-extrabold uppercase tracking-wider text-zinc-300 mb-1.5">
+              Difficulty
+            </label>
+            <select id="builder-difficulty" class="w-full px-4 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Extreme">Extreme</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-zinc-950/90 border border-zinc-800 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-red-400">Add a 4-Option MCQ</h3>
+            <span id="draft-count-label" class="font-mono text-xs font-bold text-zinc-300">0 Questions Added</span>
+          </div>
+
+          <div>
+            <label for="draft-question" class="block text-xs font-bold text-zinc-300 mb-1">Question Prompt</label>
+            <input id="draft-question" type="text" placeholder="Type your multiple-choice question..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#111115] border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="draft-opt-0" class="block text-xs font-bold text-zinc-400 mb-1">Option A</label>
+              <input id="draft-opt-0" type="text" placeholder="Option A" class="w-full px-3.5 py-2 rounded-xl bg-[#111115] border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="draft-opt-1" class="block text-xs font-bold text-zinc-400 mb-1">Option B</label>
+              <input id="draft-opt-1" type="text" placeholder="Option B" class="w-full px-3.5 py-2 rounded-xl bg-[#111115] border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="draft-opt-2" class="block text-xs font-bold text-zinc-400 mb-1">Option C</label>
+              <input id="draft-opt-2" type="text" placeholder="Option C" class="w-full px-3.5 py-2 rounded-xl bg-[#111115] border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="draft-opt-3" class="block text-xs font-bold text-zinc-400 mb-1">Option D</label>
+              <input id="draft-opt-3" type="text" placeholder="Option D" class="w-full px-3.5 py-2 rounded-xl bg-[#111115] border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="draft-correct" class="block text-xs font-bold text-zinc-300 mb-1">Correct Option</label>
+              <select id="draft-correct" class="w-full px-3.5 py-2.5 rounded-xl bg-[#111115] border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="draft-brief" class="block text-xs font-bold text-zinc-300 mb-1">Brief Answer Explanation</label>
+              <input id="draft-brief" type="text" placeholder="Concise explanation shown immediately after answering..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#111115] border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <button type="button" onclick="app.addDraftQuestion()" class="px-4 py-2.5 rounded-xl bg-red-950 hover:bg-red-900 text-red-100 border border-red-600/70 text-xs sm:text-sm font-extrabold transition">
+            + Add Question to Quizify Deck
+          </button>
+        </div>
+
+        <div id="draft-questions-list" class="space-y-2.5"></div>
+
+        <div class="pt-4 border-t border-zinc-800 flex flex-wrap items-center justify-end gap-3">
+          <button type="button" onclick="app.clearDraft()" class="px-4 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-300 border border-zinc-800 text-xs sm:text-sm font-bold transition">
+            Clear Draft
+          </button>
+          <button type="submit" class="px-6 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-black transition shadow-lg shadow-red-950/70">
+            Save &amp; Play Quizify Now
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 4: STATS ==================== -->
+    <section id="tab-stats" class="hidden space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <div class="crimson-surface rounded-2xl border border-zinc-800 p-4 sm:p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Overall Accuracy</p>
+          <p id="kpi-accuracy" class="text-2xl sm:text-3xl font-black text-red-400 font-mono mt-1">0%</p>
+        </div>
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Questions Attempted</p>
+          <p id="kpi-attempted" class="text-2xl sm:text-3xl font-black text-white font-mono mt-1">0 / 250</p>
+        </div>
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Best Streak</p>
+          <p id="kpi-best-streak" class="text-2xl sm:text-3xl font-black text-rose-400 font-mono mt-1">0</p>
+        </div>
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Missed to Retry</p>
+          <p id="kpi-missed" class="text-2xl sm:text-3xl font-black text-red-500 font-mono mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Quizify Performance &amp; Mastery</h2>
+          <p class="text-xs text-zinc-400">Saved automatically in localStorage across sessions.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" id="btn-retry-missed" onclick="app.retryMissedQuestions()" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold transition shadow-md shadow-red-950/70">
+            Retry Missed MCQs
+          </button>
+          <button type="button" id="btn-reset-all-stats" onclick="app.promptResetStats()" class="px-4 py-2.5 rounded-xl bg-zinc-950 hover:bg-red-950/60 text-red-200 hover:text-white border border-red-800/80 text-xs sm:text-sm font-bold transition">
+            Reset All Stats
+          </button>
+        </div>
+      </div>
+
+      <!-- Inline Two-Step Reset Confirmation Box -->
+      <div id="reset-stats-confirm-box" class="hidden rounded-2xl bg-[#1f090c] border-2 border-red-600 p-4 sm:p-5 space-y-3 shadow-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <p class="text-xs font-black uppercase tracking-wider text-red-400">Confirm Progress Reset</p>
+            <p class="text-xs sm:text-sm text-zinc-200">
+              This will clear all attempted question records, accuracy scores, current/best streaks, and missed-question lists.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="app.cancelResetStats()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-300 border border-zinc-700 text-xs font-bold transition">
+              Cancel
+            </button>
+            <button type="button" onclick="app.confirmResetStats()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-black transition shadow-md shadow-red-950">
+              Confirm Reset Stats
+            </button>
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-rose-200 cursor-pointer select-none pt-1">
+          <input id="reset-include-custom-decks" type="checkbox" class="w-4 h-4 rounded accent-red-600 bg-zinc-950 border-red-700" />
+          <span>Also delete all saved custom Quizify decks</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5 space-y-4">
+          <h3 class="text-sm font-black uppercase tracking-wider text-red-400">Subject-Wise Progress (50 MCQs Each)</h3>
+          <div id="stats-subject-bars" class="space-y-3.5"></div>
+        </div>
+
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5 space-y-4">
+          <h3 class="text-sm font-black uppercase tracking-wider text-red-400">Difficulty Mastery (Low to Extreme)</h3>
+          <div id="stats-difficulty-bars" class="space-y-3.5"></div>
+        </div>
+      </div>
+
+      <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black uppercase tracking-wider text-red-400">Saved Custom Quizify Decks</h3>
+          <button type="button" onclick="app.switchTab('create')" class="text-xs font-extrabold text-red-300 hover:text-white underline">
+            + Create New
+          </button>
+        </div>
+        <div id="saved-custom-decks" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile-First Bottom Navigation Bar -->
+  <nav aria-label="Mobile Bottom Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0b0e]/95 backdrop-blur border-t-2 border-red-700/80 pb-[env(safe-area-inset-bottom)]">
+    <div class="grid grid-cols-4 h-16">
+      <button type="button" id="mob-tab-quiz" onclick="app.switchTab('quiz')" class="flex flex-col items-center justify-center gap-1 text-xs font-extrabold text-red-400 bg-red-950/30 transition">
+        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-red-600 text-white">Q</span>
+        <span>Quiz</span>
+      </button>
+      <button type="button" id="mob-tab-book" onclick="app.switchTab('book')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
+        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">B</span>
+        <span>Book</span>
+      </button>
+      <button type="button" id="mob-tab-create" onclick="app.switchTab('create')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
+        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">+</span>
+        <span>Create</span>
+      </button>
+      <button type="button" id="mob-tab-stats" onclick="app.switchTab('stats')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
+        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">S</span>
+        <span>Stats</span>
+      </button>
+    </div>
+  </nav>
+
+  <footer class="hidden md:block border-t border-zinc-900 bg-[#0c0c0f] py-5 text-center text-xs text-zinc-500">
+    <p><span class="text-red-500 font-bold">Quizify</span> Mobile-First MCQ App &amp; Study Book • 250 Core MCQs + 1,025 Random Quiz MCQs</p>
+  </footer>
+
+  <script>
+    // Core 250-question bank: 50 MCQs each for Science, Maths, English Grammar, Reasoning, and GK
+    const QUIZIFY_BANK = (() => {
+      const SUBJECTS = ['Science', 'Maths', 'English Grammar', 'Reasoning', 'GK'];
+      const DIFFICULTIES = ['Low', 'Medium', 'High', 'Extreme'];
+
+      function getDiffByIndex(idx1Based) {
+        if (idx1Based <= 13) return 'Low';
+        if (idx1Based <= 26) return 'Medium';
+        if (idx1Based <= 38) return 'High';
+        return 'Extreme';
+      }
+
+      const coreScience = [
+        { q: 'Which gas do green plants absorb during photosynthesis?', opts: ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Hydrogen'], ans: 1, exp: 'Plants take in carbon dioxide and light energy to synthesize glucose and release oxygen.' },
+        { q: 'What is the SI unit of electrical resistance?', opts: ['Volt', 'Ampere', 'Ohm', 'Watt'], ans: 2, exp: 'Electrical resistance is measured in ohms (Ω), equal to one volt per ampere.' },
+        { q: 'Which organelle is known as the powerhouse of the cell?', opts: ['Ribosome', 'Mitochondrion', 'Golgi apparatus', 'Lysosome'], ans: 1, exp: 'Mitochondria generate most of a eukaryotic cell’s ATP via cellular respiration.' },
+        { q: 'What is the chemical symbol for sodium?', opts: ['So', 'Sd', 'Na', 'K'], ans: 2, exp: 'Sodium uses the symbol Na from its Latin name, natrium.' },
+        { q: 'At standard sea-level pressure, what is the boiling point of pure water?', opts: ['90°C', '100°C', '110°C', '120°C'], ans: 1, exp: 'Pure water boils at 100°C (212°F) at 1 atmosphere of pressure.' },
+        { q: 'Which vitamin is primarily synthesized when human skin is exposed to sunlight?', opts: ['Vitamin A', 'Vitamin B12', 'Vitamin C', 'Vitamin D'], ans: 3, exp: 'UV-B radiation triggers cholecalciferol (Vitamin D3) synthesis in the skin.' },
+        { q: 'What force keeps planets in orbit around the Sun?', opts: ['Magnetic force', 'Gravitational force', 'Frictional force', 'Electrostatic force'], ans: 1, exp: 'Gravity provides the centripetal attraction between the Sun and orbiting planets.' },
+        { q: 'Which part of the human eye controls the size of the pupil?', opts: ['Cornea', 'Retina', 'Iris', 'Lens'], ans: 2, exp: 'The pigmented iris adjusts pupil diameter to regulate light entering the eye.' },
+        { q: 'What is the most abundant gas in Earth’s atmosphere?', opts: ['Oxygen', 'Argon', 'Carbon dioxide', 'Nitrogen'], ans: 3, exp: 'Nitrogen makes up about 78% of Earth’s dry atmosphere.' },
+        { q: 'Which blood cells are primarily responsible for fighting infections?', opts: ['Erythrocytes', 'Leukocytes', 'Platelets', 'Plasma'], ans: 1, exp: 'Leukocytes (white blood cells) defend the body against pathogens and disease.' },
+        { q: 'What type of bond involves the sharing of electron pairs between atoms?', opts: ['Ionic bond', 'Covalent bond', 'Metallic bond', 'Hydrogen bond'], ans: 1, exp: 'A covalent bond forms when atoms share one or more pairs of valence electrons.' },
+        { q: 'Which wave property determines the pitch of a sound?', opts: ['Amplitude', 'Frequency', 'Wavelength in vacuum', 'Speed in solids'], ans: 1, exp: 'Higher frequency produces a higher perceived pitch in sound waves.' },
+        { q: 'What is the pH value of a neutral aqueous solution at 25°C?', opts: ['0', '5', '7', '14'], ans: 2, exp: 'A pH of 7 indicates neutrality where [H+] equals [OH-] at 25°C.' },
+        { q: 'Which layer of Earth lies directly beneath the crust?', opts: ['Inner core', 'Outer core', 'Mantle', 'Lithosphere'], ans: 2, exp: 'The silicate mantle sits between Earth’s thin crust and the liquid outer core.' },
+        { q: 'What is the acceleration due to gravity near Earth’s surface approximately?', opts: ['4.9 m/s²', '9.8 m/s²', '15.2 m/s²', '24.8 m/s²'], ans: 1, exp: 'Standard acceleration due to gravity near sea level is about 9.8 m/s².' },
+        { q: 'Which enzyme begins starch digestion in the human mouth?', opts: ['Pepsin', 'Salivary amylase', 'Lipase', 'Trypsin'], ans: 1, exp: 'Salivary amylase (ptyalin) starts breaking starches into maltose in the mouth.' },
+        { q: 'Which metal is liquid at standard room temperature (25°C)?', opts: ['Gallium', 'Mercury', 'Bismuth', 'Zinc'], ans: 1, exp: 'Mercury has a melting point near -38.8°C, so it is liquid at room temperature.' },
+        { q: 'What phenomenon explains why a straw appears bent in a glass of water?', opts: ['Diffraction', 'Refraction', 'Polarization', 'Dispersion'], ans: 1, exp: 'Light changes speed and bends (refracts) when crossing from air into water.' },
+        { q: 'Which structure carries genetic instructions in most living organisms?', opts: ['mRNA', 'DNA', 'ATP', 'Keratin'], ans: 1, exp: 'Deoxyribonucleic acid (DNA) encodes hereditary genetic information.' },
+        { q: 'What is the SI unit of power?', opts: ['Joule', 'Newton', 'Watt', 'Coulomb'], ans: 2, exp: 'One watt equals one joule of work done or energy transferred per second.' },
+        { q: 'Which particle in an atom carries no electric charge?', opts: ['Proton', 'Electron', 'Neutron', 'Positron'], ans: 2, exp: 'Neutrons are electrically neutral subatomic particles in the atomic nucleus.' },
+        { q: 'Which process converts a solid directly into a gas without becoming liquid?', opts: ['Condensation', 'Sublimation', 'Evaporation', 'Solidification'], ans: 1, exp: 'Sublimation is the direct phase transition from solid to gas, as in dry ice.' },
+        { q: 'Which part of the brain coordinates voluntary balance and fine motor control?', opts: ['Cerebellum', 'Medulla', 'Hypothalamus', 'Thalamus'], ans: 0, exp: 'The cerebellum refines motor timing, posture, and balance coordination.' },
+        { q: 'What is the chemical formula of table salt?', opts: ['KCl', 'NaCl', 'CaCO3', 'Na2CO3'], ans: 1, exp: 'Common table salt is sodium chloride, with formula NaCl.' },
+        { q: 'Which law states that current is directly proportional to voltage at constant temperature?', opts: ['Faraday’s law', 'Ohm’s law', 'Boyle’s law', 'Hooke’s law'], ans: 1, exp: 'Ohm’s law states V = IR for ohmic conductors at constant temperature.' },
+        { q: 'Which organelle packages and modifies proteins for transport?', opts: ['Peroxisome', 'Golgi apparatus', 'Centriole', 'Vacuole'], ans: 1, exp: 'The Golgi apparatus sorts, modifies, and packages proteins and lipids.' },
+        { q: 'What happens to the pressure of a fixed gas at constant temperature if volume halves?', opts: ['Halves', 'Doubles', 'Stays constant', 'Quadruples'], ans: 1, exp: 'By Boyle’s law (P1V1 = P2V2), halving volume at constant T doubles pressure.' },
+        { q: 'Which radioactive emission consists of two protons and two neutrons?', opts: ['Alpha particle', 'Beta-minus particle', 'Gamma ray', 'X-ray'], ans: 0, exp: 'An alpha particle is a helium-4 nucleus containing 2 protons and 2 neutrons.' },
+        { q: 'Which tissue transports water and dissolved minerals upward in vascular plants?', opts: ['Phloem', 'Xylem', 'Cambium', 'Epidermis'], ans: 1, exp: 'Xylem vessels and tracheids conduct water and minerals from roots to shoots.' },
+        { q: 'What is the de Broglie wavelength inversely proportional to?', opts: ['Kinetic energy', 'Momentum', 'Charge', 'Temperature'], ans: 1, exp: 'de Broglie wavelength λ = h / p is inversely proportional to momentum p.' },
+        { q: 'Which thermodynamic law defines absolute zero as unattainable in finite steps?', opts: ['Zeroth law', 'First law', 'Second law', 'Third law'], ans: 3, exp: 'The third law of thermodynamics ties entropy to temperature and bars reaching 0 K in finite steps.' },
+        { q: 'Which gas law relates volume and temperature directly at constant pressure?', opts: ['Charles’s law', 'Graham’s law', 'Dalton’s law', 'Henry’s law'], ans: 0, exp: 'Charles’s law states V ∝ T (in Kelvin) when pressure and amount of gas are fixed.' },
+        { q: 'Which cellular division produces four genetically non-identical haploid gametes?', opts: ['Mitosis', 'Meiosis', 'Binary fission', 'Budding'], ans: 1, exp: 'Meiosis involves two divisions and crossing over to form four haploid cells.' },
+        { q: 'What is the maximum speed of light in a vacuum?', opts: ['3.00 × 10⁶ m/s', '3.00 × 10⁸ m/s', '1.50 × 10⁸ m/s', '9.80 × 10⁸ m/s'], ans: 1, exp: 'Light travels at approximately 2.998 × 10⁸ m/s (3.00 × 10⁸ m/s) in vacuum.' },
+        { q: 'Which hybridization state corresponds to carbon in methane (CH4)?', opts: ['sp', 'sp2', 'sp3', 'sp3d'], ans: 2, exp: 'Methane has four single sigma bonds around carbon, giving tetrahedral sp3 hybridization.' },
+        { q: 'Which quantum number describes the orientation of an atomic orbital in space?', opts: ['Principal (n)', 'Azimuthal (l)', 'Magnetic (ml)', 'Spin (ms)'], ans: 2, exp: 'The magnetic quantum number ml specifies orbital orientation within a subshell.' },
+        { q: 'Which endocrine gland secretes melatonin to regulate circadian sleep cycles?', opts: ['Pituitary gland', 'Pineal gland', 'Adrenal cortex', 'Parathyroid gland'], ans: 1, exp: 'The pineal gland releases melatonin in response to darkness.' },
+        { q: 'What is the work done by a force perpendicular to displacement?', opts: ['Maximum positive', 'Equal to F·d', 'Zero', 'Negative'], ans: 2, exp: 'Work W = Fd cos(90°) = 0 when force is perpendicular to displacement.' },
+        { q: 'Which principle states that no two electrons in an atom share identical four quantum numbers?', opts: ['Hund’s rule', 'Aufbau principle', 'Pauli exclusion principle', 'Heisenberg uncertainty'], ans: 2, exp: 'The Pauli exclusion principle forbids identical quantum states for two electrons in an atom.' },
+        { q: 'What is the Gibbs free energy change (ΔG) of a spontaneous process at constant T and P?', opts: ['ΔG > 0', 'ΔG < 0', 'ΔG = 0 always', 'ΔG = ΔH always'], ans: 1, exp: 'A negative ΔG (< 0) indicates thermodynamic spontaneity at constant T and P.' },
+        { q: 'Which phenomenon causes a shift in observed wave frequency due to relative motion?', opts: ['Doppler effect', 'Photoelectric effect', 'Compton scattering', 'Zeeman effect'], ans: 0, exp: 'The Doppler effect shifts frequency when source and observer move relative to each other.' },
+        { q: 'In electrochemistry, which electrode is the site of oxidation in any galvanic cell?', opts: ['Cathode', 'Anode', 'Salt bridge', 'Reference wire'], ans: 1, exp: 'Oxidation always occurs at the anode; reduction always occurs at the cathode.' },
+        { q: 'Which effect demonstrates the particle nature of light by ejecting electrons from metal?', opts: ['Photoelectric effect', 'Brewster’s law', 'Snell’s law', 'Huygens’ principle'], ans: 0, exp: 'The photoelectric effect requires photons above a threshold frequency to eject electrons.' },
+        { q: 'What is the escape velocity from Earth’s surface approximately?', opts: ['7.9 km/s', '11.2 km/s', '25.0 km/s', '42.1 km/s'], ans: 1, exp: 'Escape velocity from Earth’s surface is about 11.2 km/s ignoring atmospheric drag.' },
+        { q: 'Which nucleic acid base pairs with guanine in double-stranded DNA?', opts: ['Adenine', 'Thymine', 'Cytosine', 'Uracil'], ans: 2, exp: 'Guanine (G) pairs with cytosine (C) via three hydrogen bonds in DNA.' },
+        { q: 'Which conservation law holds in all isolated physical interactions without exception?', opts: ['Conservation of mass alone', 'Conservation of energy-momentum', 'Conservation of speed', 'Conservation of volume'], ans: 1, exp: 'Total energy and linear momentum are conserved in isolated systems.' },
+        { q: 'What is the Compton wavelength shift formula dependent upon?', opts: ['Incident photon frequency only', 'Scattering angle θ', 'Target mass squared', 'Magnetic field strength'], ans: 1, exp: 'Δλ = (h / m_e c)(1 - cos θ) depends on scattering angle θ.' },
+        { q: 'Which rule predicts the major alkene product in dehydrohalogenation (more substituted)?', opts: ['Markovnikov’s rule', 'Zaitsev’s rule', 'Hückel’s rule', 'Le Chatelier’s principle'], ans: 1, exp: 'Zaitsev’s rule favors forming the more substituted, thermodynamically stable alkene.' },
+        { q: 'Which state of matter exhibits zero electrical resistance below a critical temperature?', opts: ['Plasma', 'Superconductor', 'Amorphous glass', 'Ferromagnet'], ans: 1, exp: 'Superconductors exhibit zero DC electrical resistance and expel magnetic flux below Tc.' },
+        { q: 'What is the condition for aromaticity in planar cyclic conjugated systems by Hückel’s rule?', opts: ['4n π electrons', '4n + 2 π electrons', '2n π electrons only', 'Odd number of carbons only'], ans: 1, exp: 'Hückel’s rule requires a planar cyclic conjugated ring with 4n + 2 π electrons (n = 0,1,2...).' }
+      ];
+
+      const coreMaths = [
+        { q: 'What is 25% of 240?', opts: ['40', '50', '60', '80'], ans: 2, exp: '25% is 1/4; 240 ÷ 4 = 60.' },
+        { q: 'Solve for x: 4x + 6 = 26.', opts: ['4', '5', '6', '8'], ans: 1, exp: '4x = 20, so x = 5.' },
+        { q: 'What is the perimeter of a square of side 9 cm?', opts: ['18 cm', '27 cm', '36 cm', '81 cm'], ans: 2, exp: 'Perimeter = 4 × 9 = 36 cm.' },
+        { q: 'Evaluate 7² + 3³.', opts: ['58', '76', '82', '94'], ans: 1, exp: '49 + 27 = 76.' },
+        { q: 'What is the LCM of 12 and 18?', opts: ['24', '36', '54', '72'], ans: 1, exp: 'Multiples of 12 and 18 meet first at 36.' },
+        { q: 'What is the GCD (HCF) of 48 and 64?', opts: ['8', '12', '16', '24'], ans: 2, exp: '16 is the largest integer dividing both 48 and 64.' },
+        { q: 'What is the area of a triangle with base 10 cm and height 6 cm?', opts: ['16 cm²', '30 cm²', '60 cm²', '120 cm²'], ans: 1, exp: 'Area = ½ × base × height = ½ × 10 × 6 = 30 cm².' },
+        { q: 'Convert 3/5 into a percentage.', opts: ['35%', '50%', '60%', '75%'], ans: 2, exp: '(3/5) × 100% = 60%.' },
+        { q: 'What is the average of 10, 20, 30, and 40?', opts: ['20', '25', '30', '35'], ans: 1, exp: 'Sum = 100; 100 ÷ 4 = 25.' },
+        { q: 'If 8 pencils cost $4, what is the cost of 12 pencils at the same rate?', opts: ['$5', '$6', '$7', '$8'], ans: 1, exp: 'Each pencil costs $0.50; 12 × $0.50 = $6.' },
+        { q: 'What is the square root of 625?', opts: ['15', '20', '25', '35'], ans: 2, exp: '25 × 25 = 625.' },
+        { q: 'How many degrees are in the sum of interior angles of a triangle?', opts: ['90°', '180°', '270°', '360°'], ans: 1, exp: 'Euclidean interior angles of a triangle always sum to 180°.' },
+        { q: 'What is 15% of 200?', opts: ['20', '25', '30', '35'], ans: 2, exp: '0.15 × 200 = 30.' },
+        { q: 'Solve: 3(2x - 4) = 18.', opts: ['3', '4', '5', '6'], ans: 2, exp: '2x - 4 = 6 ⇒ 2x = 10 ⇒ x = 5.' },
+        { q: 'What is the next prime number after 29?', opts: ['30', '31', '33', '37'], ans: 1, exp: '31 has no divisors other than 1 and itself.' },
+        { q: 'Find the simple interest on $500 at 6% per annum for 2 years.', opts: ['$30', '$50', '$60', '$120'], ans: 2, exp: 'SI = (500 × 6 × 2) / 100 = $60.' },
+        { q: 'What is the slope of the line y = -3x + 7?', opts: ['7', '-7', '-3', '3'], ans: 2, exp: 'In slope-intercept form y = mx + b, slope m = -3.' },
+        { q: 'If a fair die is rolled once, what is the probability of getting an even number?', opts: ['1/6', '1/3', '1/2', '2/3'], ans: 2, exp: 'Three even faces (2, 4, 6) out of six give 3/6 = 1/2.' },
+        { q: 'Factorize x² - 16.', opts: ['(x - 4)²', '(x - 8)(x + 2)', '(x - 4)(x + 4)', '(x - 16)(x + 1)'], ans: 2, exp: 'Difference of squares: a² - b² = (a - b)(a + b).' },
+        { q: 'What is the sum of the first 10 natural numbers (1 to 10)?', opts: ['45', '50', '55', '65'], ans: 2, exp: 'n(n+1)/2 = 10 × 11 / 2 = 55.' },
+        { q: 'What is the volume of a cube with edge length 4 cm?', opts: ['16 cm³', '48 cm³', '64 cm³', '96 cm³'], ans: 2, exp: 'Volume = edge³ = 4³ = 64 cm³.' },
+        { q: 'If sin θ = 3/5 in a right triangle (acute θ), what is cos θ?', opts: ['4/5', '3/4', '5/4', '1/5'], ans: 0, exp: 'Using sin²θ + cos²θ = 1, cos θ = √(1 - 9/25) = 4/5.' },
+        { q: 'How many distinct permutations exist of the word “BALL”?', opts: ['6', '12', '18', '24'], ans: 1, exp: '4! / 2! = 24 / 2 = 12 due to two Ls.' },
+        { q: 'What is the 6th term of the geometric sequence 2, 6, 18, ...?', opts: ['162', '243', '486', '729'], ans: 2, exp: 'Common ratio r = 3; a6 = 2 × 3⁵ = 2 × 243 = 486.' },
+        { q: 'What is log₁₀(1000)?', opts: ['2', '3', '4', '10'], ans: 1, exp: 'Since 10³ = 1000, log₁₀(1000) = 3.' },
+        { q: 'Solve for x: x² - 5x + 6 = 0.', opts: ['x = 1, 6', 'x = -2, -3', 'x = 2, 3', 'x = -1, -6'], ans: 2, exp: '(x - 2)(x - 3) = 0 gives roots x = 2 and x = 3.' },
+        { q: 'What is the remainder when 2¹⁰ is divided by 3?', opts: ['0', '1', '2', '3'], ans: 1, exp: '2 ≡ -1 (mod 3), so 2¹⁰ ≡ (-1)¹⁰ = 1 (mod 3).' },
+        { q: 'What is the derivative of f(x) = 5x⁴ with respect to x?', opts: ['9x³', '20x³', '20x⁴', '5x³'], ans: 1, exp: 'Power rule: d/dx(5x⁴) = 5 × 4x³ = 20x³.' },
+        { q: 'In how many ways can 3 students be chosen from 6 students?', opts: ['10', '15', '20', '30'], ans: 2, exp: 'Combination C(6,3) = 6! / (3!3!) = 20.' },
+        { q: 'What is the distance between points (0, 0) and (6, 8) in the plane?', opts: ['7', '10', '14', '48'], ans: 1, exp: '√(6² + 8²) = √(36 + 64) = √100 = 10.' },
+        { q: 'What is the sum of an infinite geometric series with first term a = 12 and ratio r = 1/2?', opts: ['18', '24', '36', 'Divergent'], ans: 1, exp: 'S∞ = a / (1 - r) = 12 / (1 - 0.5) = 24.' },
+        { q: 'Evaluate: 0! + 1! + 2! + 3! + 4!.', opts: ['24', '33', '34', '120'], ans: 2, exp: '1 + 1 + 2 + 6 + 24 = 34.' },
+        { q: 'What is the value of tan(45°)?', opts: ['0', '1/2', '1', '√3'], ans: 2, exp: 'At 45°, sine and cosine are equal, so tan(45°) = 1.' },
+        { q: 'If f(x) = 2x + 3 and g(x) = x², what is (f ∘ g)(2)?', opts: ['11', '18', '25', '49'], ans: 0, exp: 'g(2) = 4, and f(4) = 2(4) + 3 = 11.' },
+        { q: 'How many positive divisors does 36 have?', opts: ['6', '7', '9', '12'], ans: 2, exp: '36 = 2² × 3² has (2+1)(2+1) = 9 positive divisors.' },
+        { q: 'What is the integral ∫ 3x² dx?', opts: ['6x + C', 'x³ + C', '3x³ + C', 'x²/2 + C'], ans: 1, exp: 'Reverse power rule gives x³ + C.' },
+        { q: 'If det([[2, 3], [1, 4]]) is evaluated, what is the determinant?', opts: ['5', '8', '11', '-5'], ans: 0, exp: '(2 × 4) - (3 × 1) = 8 - 3 = 5.' },
+        { q: 'What is the sum of exterior angles of any convex polygon?', opts: ['180°', '360°', '540°', 'Depends on sides n'], ans: 1, exp: 'Exterior angles of any convex polygon always sum to 360°.' },
+        { q: 'What is the value of i⁴ where i is the imaginary unit (i² = -1)?', opts: ['1', '-1', 'i', '-i'], ans: 0, exp: 'i⁴ = (i²)² = (-1)² = 1.' },
+        { q: 'How many solutions does sin(x) = 2 have for real x?', opts: ['0', '1', '2', 'Infinitely many'], ans: 0, exp: 'Real sine values lie strictly within [-1, 1], so sin(x) = 2 has no real solution.' },
+        { q: 'What is the limit lim(x→0) [sin(x) / x]?', opts: ['0', '1', '∞', 'Does not exist'], ans: 1, exp: 'A fundamental calculus limit: lim(x→0) sin(x)/x = 1.' },
+        { q: 'If a matrix A is 3×4 and B is 4×2, what is the dimension of AB?', opts: ['3×2', '4×4', '3×4', 'Undefined'], ans: 0, exp: 'Multiplying (3×4) by (4×2) yields a 3×2 matrix.' },
+        { q: 'What is the sum of the roots of 2x² - 8x + 5 = 0?', opts: ['-4', '4', '5/2', '-5/2'], ans: 1, exp: 'By Vieta’s formulas, sum of roots = -b/a = -(-8)/2 = 4.' },
+        { q: 'What is the period of f(x) = cos(3x)?', opts: ['2π/3', '6π', 'π/3', '2π'], ans: 0, exp: 'Period of cos(bx) is 2π/|b| = 2π/3.' },
+        { q: 'How many derangements (!4) exist for 4 distinct items?', opts: ['6', '9', '11', '12'], ans: 1, exp: '!4 = 24(1 - 1 + 1/2 - 1/6 + 1/24) = 9 permutations with no fixed points.' },
+        { q: 'What is the value of C(10, 0) + C(10, 10)?', opts: ['0', '1', '2', '20'], ans: 2, exp: '1 + 1 = 2.' },
+        { q: 'Which conic section is represented by x²/9 - y²/4 = 1?', opts: ['Circle', 'Ellipse', 'Parabola', 'Hyperbola'], ans: 3, exp: 'A minus sign between squared x and y terms defines a hyperbola.' },
+        { q: 'What is the nth term of arithmetic progression 5, 9, 13, ...?', opts: ['4n + 1', '5n + 4', '4n - 1', '9n - 4'], ans: 0, exp: 'a_n = 5 + (n - 1)4 = 4n + 1.' },
+        { q: 'If log₂(x) = 5, what is x?', opts: ['10', '25', '32', '64'], ans: 2, exp: '2⁵ = 32.' },
+        { q: 'What is the area of a circle of radius r = 7 in terms of π?', opts: ['14π', '49π', '98π', '7π'], ans: 1, exp: 'Area = πr² = π(7²) = 49π.' }
+      ];
+
+      const coreGrammar = [
+        { q: 'Choose the correct verb: “She ___ to work every day.”', opts: ['go', 'goes', 'going', 'gone'], ans: 1, exp: 'Third-person singular subject “She” takes “goes” in simple present.' },
+        { q: 'Which word is an adverb in “He spoke softly”?', opts: ['He', 'spoke', 'softly', 'none'], ans: 2, exp: '“Softly” modifies the verb “spoke,” indicating manner.' },
+        { q: 'What is the plural of “child”?', opts: ['childs', 'childes', 'children', 'child’s'], ans: 2, exp: '“Child” has an irregular plural: “children.”' },
+        { q: 'Choose the correct article: “He bought ___ honest umbrella.”', opts: ['a', 'an', 'the', 'no article'], ans: 1, exp: '“Honest” starts with a vowel sound /ɒ/, requiring “an.”' },
+        { q: 'Identify the adjective in “The red car stopped.”', opts: ['car', 'red', 'stopped', 'the'], ans: 1, exp: '“Red” describes the noun “car.”' },
+        { q: 'Choose the past tense of “begin.”', opts: ['beginned', 'begun', 'began', 'begins'], ans: 2, exp: 'Simple past of “begin” is “began” (“begun” is the past participle).' },
+        { q: 'Which sentence is in passive voice?', opts: ['Maya wrote the letter.', 'The letter was written by Maya.', 'Maya is writing now.', 'Write the letter.'], ans: 1, exp: 'The subject receives the action via “was written by Maya.”' },
+        { q: 'Choose the correct preposition: “We met ___ noon.”', opts: ['in', 'on', 'at', 'by'], ans: 2, exp: 'Specific clock times like “noon” use “at.”' },
+        { q: 'What part of speech is “although”?', opts: ['Preposition', 'Conjunction', 'Interjection', 'Pronoun'], ans: 1, exp: '“Although” is a subordinating conjunction joining clauses.' },
+        { q: 'Choose the plural of “analysis.”', opts: ['analysises', 'analysi', 'analyses', 'analysae'], ans: 2, exp: 'Nouns ending in -is form plurals with -es: “analyses.”' },
+        { q: 'Which pronoun is reflexive?', opts: ['him', 'themselves', 'whose', 'which'], ans: 1, exp: '“Themselves” is a reflexive/intensive pronoun.' },
+        { q: 'Choose the correct comparative of “good.”', opts: ['gooder', 'more good', 'better', 'best'], ans: 2, exp: '“Better” is the irregular comparative form of “good.”' },
+        { q: 'Identify the tense: “They have finished the project.”', opts: ['Simple past', 'Present perfect', 'Past continuous', 'Future perfect'], ans: 1, exp: '“Have + past participle (finished)” forms the present perfect tense.' },
+        { q: 'Which word is a synonym for “benevolent”?', opts: ['Cruel', 'Kind', 'Greedy', 'Hostile'], ans: 1, exp: '“Benevolent” means well-meaning and kindly.' },
+        { q: 'Choose the correct relative pronoun: “The person ___ called left a note.”', opts: ['whom', 'who', 'which', 'whose'], ans: 1, exp: '“Who” serves as the subject of the relative clause “who called.”' },
+        { q: 'Which punctuation mark joins two closely related independent clauses?', opts: ['Apostrophe', 'Semicolon', 'Hyphen', 'Exclamation mark'], ans: 1, exp: 'A semicolon (;) links independent clauses without a coordinating conjunction.' },
+        { q: 'Choose the correct subjunctive/conditional form: “If I ___ rich, I would travel.”', opts: ['am', 'was', 'were', 'be'], ans: 2, exp: 'Counterfactual present conditional uses “were” for all subjects.' },
+        { q: 'Identify the gerund in “Swimming builds stamina.”', opts: ['builds', 'stamina', 'Swimming', 'none'], ans: 2, exp: '“Swimming” functions as a noun (subject), making it a gerund.' },
+        { q: 'Which sentence exhibits subject-verb agreement?', opts: ['Each of the players have a bat.', 'Each of the players has a bat.', 'Neither the dogs nor the cat are here.', 'Ten miles are a long walk.'], ans: 1, exp: 'Singular pronoun “Each” takes singular verb “has.”' },
+        { q: 'Choose the antonym of “ephemeral.”', opts: ['Fleeting', 'Brief', 'Permanent', 'Transient'], ans: 2, exp: '“Ephemeral” means short-lived; its antonym is “permanent.”' },
+        { q: 'Identify the misplaced modifier: “Walking down the street, ___.”', opts: ['the trees looked tall', 'I saw tall trees', 'tall trees appeared', 'the wind blew'], ans: 1, exp: '“I” is the agent walking, avoiding a dangling modifier.' },
+        { q: 'Which word is an interjection?', opts: ['Alas!', 'Quickly', 'Under', 'Because'], ans: 0, exp: '“Alas!” expresses sorrow or dismay independently.' },
+        { q: 'Choose the correct idiom meaning “to reveal a secret”: “___.”', opts: ['Bite the bullet', 'Spill the beans', 'Break the ice', 'Hit the sack'], ans: 1, exp: '“Spill the beans” means to disclose confidential information.' },
+        { q: 'What is the past participle of “lie” (to recline)?', opts: ['laid', 'lain', 'lied', 'lying'], ans: 1, exp: 'Recline forms: lie – lay – lain.' },
+        { q: 'Which word is spelled correctly?', opts: ['Accomodate', 'Accommodate', 'Acommodate', 'Acomodate'], ans: 1, exp: '“Accommodate” has double “c” and double “m.”' },
+        { q: 'Which clause is a noun clause in “I know what she wants”?', opts: ['I know', 'what she wants', 'she wants', 'know what'], ans: 1, exp: '“What she wants” acts as the direct object of “know.”' },
+        { q: 'Choose the correct form: “Hardly ___ reached the station when it rained.”', opts: ['he had', 'had he', 'he has', 'did he'], ans: 1, exp: 'Negative/limiting adverb “Hardly” at the start triggers inversion: “had he.”' },
+        { q: 'What is the meaning of the Latin prefix “bene-”?', opts: ['Against', 'Well / good', 'Before', 'Under'], ans: 1, exp: '“Bene-” means well or good (e.g., benefit, benevolent).' },
+        { q: 'Which sentence uses parallel structure?', opts: ['She likes reading, to swim, and jogging.', 'She likes to read, to swim, and to jog.', 'She likes read, swim, and jogging.', 'She likes reading, swim, and to jog.'], ans: 1, exp: 'Repeating infinitive “to + verb” creates grammatical parallelism.' },
+        { q: 'Identify the figure of speech: “The classroom was a zoo.”', opts: ['Simile', 'Metaphor', 'Personification', 'Oxymoron'], ans: 1, exp: 'A direct comparison without “like” or “as” is a metaphor.' },
+        { q: 'Choose the correct word: “The effect of the policy was ___.”', opts: ['visable', 'visible', 'visibly', 'visionary'], ans: 1, exp: 'Adjective “visible” fits after linking verb “was.”' },
+        { q: 'Which word is an oxymoron?', opts: ['Deafening silence', 'Cold ice', 'Fast runner', 'Bright sun'], ans: 0, exp: '“Deafening silence” pairs contradictory terms for effect.' },
+        { q: 'Choose the correct word: “He is senior ___ me in service.”', opts: ['than', 'to', 'from', 'over'], ans: 1, exp: 'Latin comparatives ending in -ior (senior, junior, superior) take “to.”' },
+        { q: 'What is a “palindrome” in wordplay?', opts: ['A word with silent letters', 'A word/phrase reading same forward & backward', 'A word with opposite meaning', 'A two-syllable noun'], ans: 1, exp: 'Examples like “level” or “civic” read identically in both directions.' },
+        { q: 'Identify the mood in “May you succeed in your exams!”', opts: ['Indicative', 'Imperative', 'Optative', 'Interrogative'], ans: 2, exp: 'The optative expresses a wish, prayer, or hope.' },
+        { q: 'Choose the correct word: “She gave a ___ explanation.”', opts: ['succinct', 'succinctly', 'succinctness', 'succincts'], ans: 0, exp: 'Adjective “succinct” (brief and clear) modifies noun “explanation.”' },
+        { q: 'Which is a countable noun?', opts: ['Furniture', 'Information', 'Book', 'Luggage'], ans: 2, exp: '“Book” can be counted directly (one book, two books).' },
+        { q: 'Choose the correct phrasal verb meaning “to cancel”: “call ___.”', opts: ['out', 'off', 'up', 'for'], ans: 1, exp: '“Call off” means to cancel an event or plan.' },
+        { q: 'Which word is an example of litotes (understatement by negating opposite)?', opts: ['He is not unintelligent.', 'Boom went the drum.', 'Time flies.', 'O gentle night!'], ans: 0, exp: '“Not unintelligent” affirms intelligence via double negative understatement.' },
+        { q: 'Choose the correct word: “The jury ___ divided in its verdict.”', opts: ['were', 'is', 'have', 'being'], ans: 0, exp: 'When members act individually/disagree, plural verb “were” is idiomatic.' },
+        { q: 'What does the root “chrono-” mean?', opts: ['Earth', 'Time', 'Light', 'Sound'], ans: 1, exp: '“Chrono-” relates to time (e.g., chronology, synchronize).' },
+        { q: 'Which sentence contains a split infinitive?', opts: ['She decided to quietly leave.', 'She quietly decided to leave.', 'Quietly, she decided leaving.', 'To leave was her choice.'], ans: 0, exp: '“To quietly leave” places adverb “quietly” between “to” and “leave.”' },
+        { q: 'Choose the correct word: “His remarks were ___ to the issue.”', opts: ['pertinent', 'impertinent', 'pertinacious', 'pertinence'], ans: 0, exp: '“Pertinent” means relevant or applicable to the matter at hand.' },
+        { q: 'What is “asyndeton” in rhetoric?', opts: ['Omitting conjunctions between clauses', 'Repeating the first word of clauses', 'Using exaggerated irony', 'Rhyming end words'], ans: 0, exp: 'Asyndeton omits conjunctions (e.g., “I came, I saw, I conquered”).' },
+        { q: 'Choose the correct word: “He refrained ___ smoking.”', opts: ['to', 'from', 'in', 'on'], ans: 1, exp: '“Refrain from” is the standard collocation.' },
+        { q: 'Which word means “existing from birth”?', opts: ['Congenital', 'Contagious', 'Consecutive', 'Contiguous'], ans: 0, exp: '“Congenital” refers to a condition present from birth.' },
+        { q: 'Identify the appositive in “My brother, an architect, designed it.”', opts: ['My brother', 'an architect', 'designed it', 'brother designed'], ans: 1, exp: '“An architect” renames “My brother” right beside it.' },
+        { q: 'Choose the correct word: “The news ___ startling.”', opts: ['are', 'were', 'was', 'have'], ans: 2, exp: '“News” is singular in grammar and takes singular “was.”' },
+        { q: 'What does “ubiquitous” mean?', opts: ['Rare and hidden', 'Present everywhere', 'Ancient and obsolete', 'Fragile and brief'], ans: 1, exp: '“Ubiquitous” means omnipresent or found everywhere.' },
+        { q: 'Which word is a homophone of “principal”?', opts: ['Principle', 'Principalities', 'Principally', 'Principled'], ans: 0, exp: '“Principal” and “principle” sound alike but differ in meaning and spelling.' }
+      ];
+
+      const coreReasoning = [
+        { q: 'Next number in series: 3, 6, 12, 24, ?', opts: ['30', '36', '48', '54'], ans: 2, exp: 'Multiply each term by 2: 24 × 2 = 48.' },
+        { q: 'Which is the odd one out?', opts: ['Triangle', 'Square', 'Circle', 'Cube'], ans: 3, exp: 'Cube is 3D; triangle, square, and circle are 2D figures.' },
+        { q: 'Book is to Reading as Pen is to:', opts: ['Erasing', 'Writing', 'Drawing cover', 'Folding'], ans: 1, exp: 'A pen’s primary function is writing, parallel to reading a book.' },
+        { q: 'If A=1, B=2, C=3, what is the sum of letters in “CAB”?', opts: ['5', '6', '7', '8'], ans: 1, exp: '3 + 1 + 2 = 6.' },
+        { q: 'Next number: 2, 5, 8, 11, ?', opts: ['13', '14', '15', '16'], ans: 1, exp: 'Add 3 each step: 11 + 3 = 14.' },
+        { q: 'Odd one out: Apple, Mango, Banana, Potato.', opts: ['Apple', 'Mango', 'Banana', 'Potato'], ans: 3, exp: 'Potato is a tuber/vegetable; the others are fruits.' },
+        { q: 'If EAST is coded as FBTU (each letter +1), how is WEST coded?', opts: ['XFTU', 'VDRT', 'XFST', 'XGTU'], ans: 0, exp: 'W→X, E→F, S→T, T→U gives XFTU.' },
+        { q: 'Next in series: 1, 4, 9, 16, 25, ?', opts: ['30', '35', '36', '49'], ans: 2, exp: 'Consecutive squares: 1², 2², 3², 4², 5², 6² = 36.' },
+        { q: 'Rohan walks 5 km North, then turns right and walks 5 km. Which direction is he facing?', opts: ['North', 'South', 'East', 'West'], ans: 2, exp: 'Turning right (90° clockwise) from North faces East.' },
+        { q: 'Odd one out: 9, 16, 25, 27.', opts: ['9', '16', '25', '27'], ans: 3, exp: '9, 16, 25 are perfect squares; 27 is a cube (3³).' },
+        { q: 'Clock is to Time as Thermometer is to:', opts: ['Pressure', 'Temperature', 'Humidity', 'Wind'], ans: 1, exp: 'A thermometer measures temperature.' },
+        { q: 'Next letter in series: B, E, H, K, ?', opts: ['L', 'M', 'N', 'O'], ans: 2, exp: 'Positions 2, 5, 8, 11 (+3 each time) → 14 = N.' },
+        { q: 'If 5 machines make 5 widgets in 5 minutes, how long do 100 machines take to make 100 widgets?', opts: ['5 minutes', '20 minutes', '100 minutes', '500 minutes'], ans: 0, exp: 'Each machine makes 1 widget in 5 minutes; 100 machines make 100 widgets in 5 minutes.' },
+        { q: 'All roses are flowers. Some flowers fade quickly. Conclusion:', opts: ['All roses fade quickly', 'Some roses may fade quickly', 'No roses are flowers', 'All flowers are roses'], ans: 1, exp: 'Only “Some roses may fade quickly” follows validly.' },
+        { q: 'Next number: 10, 20, 40, 80, ?', opts: ['100', '120', '160', '200'], ans: 2, exp: 'Doubling each term: 80 × 2 = 160.' },
+        { q: 'A is father of B, but B is not son of A. What is B to A?', opts: ['Daughter', 'Niece', 'Cousin', 'Sister'], ans: 0, exp: 'A’s child who is not a son must be A’s daughter.' },
+        { q: 'Odd one out: January, March, April, July.', opts: ['January', 'March', 'April', 'July'], ans: 2, exp: 'April has 30 days; the others have 31 days.' },
+        { q: 'Find missing number: 7, 10, 15, 22, 31, ?', opts: ['40', '42', '44', '46'], ans: 1, exp: 'Differences are +3, +5, +7, +9, so next is +11: 31 + 11 = 42.' },
+        { q: 'If TODAY is coded by shifting each letter -1, what is code for DAY?', opts: ['CZX', 'EBA', 'CZY', 'DBZ'], ans: 0, exp: 'D→C, A→Z, Y→X gives CZX.' },
+        { q: 'Which shape has the greatest number of sides?', opts: ['Pentagon', 'Hexagon', 'Octagon', 'Heptagon'], ans: 2, exp: 'Octagon has 8 sides; heptagon 7, hexagon 6, pentagon 5.' },
+        { q: 'Next number: 1, 1, 2, 3, 5, 8, ?', opts: ['11', '12', '13', '15'], ans: 2, exp: 'Fibonacci sum of last two terms: 5 + 8 = 13.' },
+        { q: 'Pointing to a man, a woman says, “He is the son of my father’s only son.” Who is the man to her?', opts: ['Her brother', 'Her son', 'Her nephew', 'Her cousin'], ans: 2, exp: 'Her father’s only son is her brother; her brother’s son is her nephew.' },
+        { q: 'Next in series: 2, 6, 12, 20, 30, ?', opts: ['36', '40', '42', '48'], ans: 2, exp: 'n(n+1) for n=1..6: 1×2, 2×3, 3×4, 4×5, 5×6, 6×7 = 42.' },
+        { q: 'Statement: “Only citizens can vote.” Sam cannot vote. Conclusion:', opts: ['Sam is not a citizen', 'Sam is a citizen', 'Cannot be determined', 'Sam is underage'], ans: 2, exp: 'Citizenship is necessary for voting, not sufficient; non-voters could still be citizens.' },
+        { q: 'Next in series: AZ, BY, CX, DW, ?', opts: ['EV', 'EU', 'FV', 'EW'], ans: 0, exp: 'First letter advances (+1: E), second recedes (-1: V) → EV.' },
+        { q: 'If 3 + 4 = 25, 5 + 12 = 169, what is 8 + 15 = ?', opts: ['23', '225', '289', '64'], ans: 2, exp: 'a² + b²: 3²+4²=25, 5²+12²=169, 8²+15²=64+225=289.' },
+        { q: 'Odd one out: 121, 144, 169, 196, 224.', opts: ['121', '144', '196', '224'], ans: 3, exp: '11², 12², 13², 14² are squares; 224 is not a square (15² = 225).' },
+        { q: 'Five friends sit in a row. P is left of Q, R is right of Q, S is far left. Who is in the middle?', opts: ['P', 'Q', 'R', 'S'], ans: 1, exp: 'Order S, P, Q, R (or with 5th at end, Q is central in S-P-Q-R-T).' },
+        { q: 'Next number: 3, 8, 18, 38, 78, ?', opts: ['118', '156', '158', '160'], ans: 2, exp: 'Pattern ×2 + 2: (78 × 2) + 2 = 158.' },
+        { q: 'If CAT = 24 (3+1+20), what is DOG (4+15+7)?', opts: ['24', '26', '27', '28'], ans: 1, exp: '4 + 15 + 7 = 26.' },
+        { q: 'Premise 1: Some dogs are cats. Premise 2: All cats are birds. Conclusion:', opts: ['Some dogs are birds', 'All birds are dogs', 'No dog is a bird', 'All cats are dogs'], ans: 0, exp: 'The overlapping dog-cat subset lies inside birds, so some dogs are birds.' },
+        { q: 'Next term: J, F, M, A, M, J, ?', opts: ['A', 'J', 'S', 'O'], ans: 1, exp: 'Initials of months: Jan, Feb, Mar, Apr, May, Jun, Jul → J.' },
+        { q: 'In a code, 256 means “red color fast”, 589 means “fast car runs”. Digit for “fast” is:', opts: ['2', '5', '6', '8'], ans: 1, exp: '“Fast” is common to both phrases, matching digit 5.' },
+        { q: 'Next number: 14, 28, 20, 40, 32, 64, ?', opts: ['56', '72', '128', '48'], ans: 0, exp: 'Alternating ×2 and -8: 64 - 8 = 56.' },
+        { q: 'Which cube net cannot fold into a closed cube?', opts: ['1-4-1 cross', '2-3-1 strip', '3-3 side-by-side', '2-2-2 staircase'], ans: 2, exp: 'A 3-3 arrangement often overlaps faces instead of enclosing a cube.' },
+        { q: 'If NORTH becomes SOUTH-WEST after 225° clockwise turn, what does EAST become?', opts: ['North-West', 'South-West', 'North-East', 'South'], ans: 0, exp: '225° clockwise from East (90°) reaches 315° = North-West.' },
+        { q: 'Next number: 5, 11, 23, 47, 95, ?', opts: ['142', '189', '191', '190'], ans: 2, exp: 'Pattern ×2 + 1: (95 × 2) + 1 = 191.' },
+        { q: 'Odd one out: Mercury, Venus, Mars, Moon.', opts: ['Mercury', 'Venus', 'Mars', 'Moon'], ans: 3, exp: 'Mercury, Venus, and Mars are planets; the Moon is a natural satellite.' },
+        { q: 'Find the missing value: 81 (27) 3 ; 64 (16) 4 ; 100 (?) 5.', opts: ['15', '20', '25', '50'], ans: 1, exp: 'Middle number = first ÷ third: 100 ÷ 5 = 20.' },
+        { q: 'If A + B means A is mother of B, A × B means A is brother of B, what is P × Q + R?', opts: ['P is maternal uncle of R', 'P is father of R', 'P is brother of R', 'P is grandfather of R'], ans: 0, exp: 'P is brother of Q, and Q is mother of R, making P R’s maternal uncle.' },
+        { q: 'Next in series: 120, 60, 20, 5, ?', opts: ['1', '2.5', '5', '0'], ans: 0, exp: 'Divide successively by 2, 3, 4, then 5: 5 ÷ 5 = 1.' },
+        { q: 'Six people sit around a circular table. A sits opposite D. How many people sit between A and D on each side?', opts: ['1', '2', '3', '0'], ans: 1, exp: 'Opposite seats around a 6-person circle leave 2 people on either side.' },
+        { q: 'If PEACE is coded as 16-5-1-3-5 (A=1..Z=26), what is sum of digits of WAR (23+1+18)?', opts: ['40', '41', '42', '43'], ans: 2, exp: '23 + 1 + 18 = 42.' },
+        { q: 'Next number: 11, 13, 17, 19, 23, 29, ?', opts: ['31', '33', '35', '37'], ans: 0, exp: 'Consecutive prime numbers: next prime after 29 is 31.' },
+        { q: 'Contrapositive of “If it rains, the ground is wet” is:', opts: ['If ground is wet, it rained', 'If ground is not wet, it did not rain', 'If it does not rain, ground is dry', 'Ground is wet or it rains'], ans: 1, exp: 'Contrapositive of P → Q is logically equivalent ¬Q → ¬P.' },
+        { q: 'Next in series: Z, X, U, Q, L, ?', opts: ['F', 'G', 'H', 'I'], ans: 0, exp: 'Letter index differences: -2, -3, -4, -5, so -6 from 12 (L) = 6 (F).' },
+        { q: 'How many triangles are in a standard 5-pointed star (pentagram)?', opts: ['5', '10', '15', '20'], ans: 1, exp: '5 outer tip triangles + 5 inner triangles formed by intersections = 10.' },
+        { q: 'If CLOCK = 3-12-15-3-11, how many vowels are in the word?', opts: ['0', '1', '2', '3'], ans: 1, exp: 'Only “O” is a vowel in CLOCK.' },
+        { q: 'Next number: 4, 9, 19, 39, 79, ?', opts: ['119', '158', '159', '160'], ans: 2, exp: 'Pattern ×2 + 1: (79 × 2) + 1 = 159.' },
+        { q: 'Which deduction is valid if (X → Y) and (Y → Z) and ¬Z hold?', opts: ['X is true', 'X is false', 'Y is true', 'Z is true'], ans: 1, exp: 'By modus tollens chain, ¬Z implies ¬Y and thus ¬X (X is false).' }
+      ];
+
+      const coreGK = [
+        { q: 'Which is the largest ocean on Earth?', opts: ['Atlantic Ocean', 'Indian Ocean', 'Pacific Ocean', 'Arctic Ocean'], ans: 2, exp: 'The Pacific Ocean is the largest and deepest ocean on Earth.' },
+        { q: 'Who wrote the play “Macbeth”?', opts: ['Charles Dickens', 'William Shakespeare', 'Jane Austen', 'Mark Twain'], ans: 1, exp: 'William Shakespeare wrote the tragedy “Macbeth.”' },
+        { q: 'What is the capital city of Japan?', opts: ['Kyoto', 'Osaka', 'Tokyo', 'Nagoya'], ans: 2, exp: 'Tokyo is Japan’s capital and most populous metropolis.' },
+        { q: 'How many continents are there on Earth?', opts: ['5', '6', '7', '8'], ans: 2, exp: 'Seven continents: Asia, Africa, North America, South America, Antarctica, Europe, Australia.' },
+        { q: 'Which river is the longest in Africa?', opts: ['Congo', 'Nile', 'Zambezi', 'Niger'], ans: 1, exp: 'The Nile is traditionally recognized as Africa’s longest river.' },
+        { q: 'Which planet is known as the Red Planet?', opts: ['Venus', 'Mars', 'Jupiter', 'Saturn'], ans: 1, exp: 'Iron oxide dust on Mars gives it a reddish hue.' },
+        { q: 'In which year did humans first land on the Moon (Apollo 11)?', opts: ['1965', '1969', '1972', '1975'], ans: 1, exp: 'Apollo 11 landed on the Moon on July 20, 1969.' },
+        { q: 'What is the currency of the United Kingdom?', opts: ['Euro', 'Dollar', 'Pound sterling', 'Franc'], ans: 2, exp: 'The pound sterling (£) is the currency of the United Kingdom.' },
+        { q: 'Which is the smallest independent country by area?', opts: ['Monaco', 'San Marino', 'Vatican City', 'Liechtenstein'], ans: 2, exp: 'Vatican City covers roughly 0.49 square kilometers.' },
+        { q: 'Which instrument is used to measure atmospheric pressure?', opts: ['Hygrometer', 'Barometer', 'Anemometer', 'Seismograph'], ans: 1, exp: 'A barometer measures atmospheric pressure.' },
+        { q: 'Mount Everest lies in which mountain range?', opts: ['Andes', 'Rockies', 'Himalayas', 'Alps'], ans: 2, exp: 'Mount Everest is located in the Himalayas on the Nepal–China border.' },
+        { q: 'Who painted the “Mona Lisa”?', opts: ['Michelangelo', 'Leonardo da Vinci', 'Raphael', 'Donatello'], ans: 1, exp: 'Leonardo da Vinci painted the Mona Lisa during the Italian Renaissance.' },
+        { q: 'Which ocean borders India to the south?', opts: ['Pacific Ocean', 'Atlantic Ocean', 'Indian Ocean', 'Southern Ocean'], ans: 2, exp: 'The Indian Ocean lies south of the Indian subcontinent.' },
+        { q: 'What is the capital of Australia?', opts: ['Sydney', 'Melbourne', 'Canberra', 'Perth'], ans: 2, exp: 'Canberra is Australia’s capital city.' },
+        { q: 'Which gas is most responsible for the enhanced greenhouse effect from burning fossil fuels?', opts: ['Carbon dioxide', 'Neon', 'Helium', 'Argon'], ans: 0, exp: 'Carbon dioxide (CO2) emissions from fossil fuels drive long-term warming.' },
+        { q: 'Who discovered penicillin in 1928?', opts: ['Louis Pasteur', 'Alexander Fleming', 'Robert Koch', 'Edward Jenner'], ans: 1, exp: 'Alexander Fleming observed Penicillium mold inhibiting Staphylococcus bacteria.' },
+        { q: 'Which desert is the largest hot desert in the world?', opts: ['Gobi', 'Kalahari', 'Sahara', 'Mojave'], ans: 2, exp: 'The Sahara in North Africa is the largest hot desert.' },
+        { q: 'What is the chemical symbol for gold?', opts: ['Go', 'Gd', 'Au', 'Ag'], ans: 2, exp: 'Gold’s symbol Au comes from its Latin name, aurum.' },
+        { q: 'Which strait separates Asia and North America?', opts: ['Strait of Gibraltar', 'Bering Strait', 'Strait of Hormuz', 'Bosporus Strait'], ans: 1, exp: 'The Bering Strait separates Russia (Asia) and Alaska (North America).' },
+        { q: 'In which country was the printing press with movable metal type pioneered in Europe by Gutenberg?', opts: ['France', 'Italy', 'Germany', 'Netherlands'], ans: 2, exp: 'Johannes Gutenberg introduced movable metal type in Mainz, Germany around 1450.' },
+        { q: 'Which is the longest mountain range above sea level in the world?', opts: ['Himalayas', 'Andes', 'Great Dividing Range', 'Urals'], ans: 1, exp: 'The Andes along South America’s western edge form the longest continental range.' },
+        { q: 'What is the capital of Canada?', opts: ['Toronto', 'Vancouver', 'Ottawa', 'Montreal'], ans: 2, exp: 'Ottawa is the federal capital of Canada.' },
+        { q: 'Which element has atomic number 1?', opts: ['Helium', 'Hydrogen', 'Lithium', 'Carbon'], ans: 1, exp: 'Hydrogen has one proton, giving it atomic number 1.' },
+        { q: 'Which ancient civilization built Machu Picchu?', opts: ['Maya', 'Aztec', 'Inca', 'Olmec'], ans: 2, exp: 'Machu Picchu was built by the Inca Empire in the 15th century.' },
+        { q: 'What is the largest freshwater lake by surface area?', opts: ['Lake Baikal', 'Lake Superior', 'Lake Victoria', 'Caspian Sea'], ans: 1, exp: 'Lake Superior is the largest freshwater lake by surface area.' },
+        { q: 'Who formulated the three laws of motion and universal gravitation?', opts: ['Galileo Galilei', 'Isaac Newton', 'Johannes Kepler', 'Niels Bohr'], ans: 1, exp: 'Isaac Newton published these foundational laws in Principia (1687).' },
+        { q: 'Which sea lies between Jordan and Israel/West Bank?', opts: ['Red Sea', 'Dead Sea', 'Caspian Sea', 'Aral Sea'], ans: 1, exp: 'The hypersaline Dead Sea borders Jordan and Israel/West Bank.' },
+        { q: 'In what year did the Berlin Wall fall?', opts: ['1987', '1989', '1991', '1993'], ans: 1, exp: 'The Berlin Wall fell on November 9, 1989.' },
+        { q: 'Which country has the longest coastline in the world?', opts: ['Russia', 'Indonesia', 'Canada', 'Australia'], ans: 2, exp: 'Canada has the longest coastline of any country when including islands.' },
+        { q: 'Which ancient wonder was located in Alexandria, Egypt?', opts: ['Colossus', 'Lighthouse (Pharos)', 'Hanging Gardens', 'Temple of Artemis'], ans: 1, exp: 'The Lighthouse of Alexandria (Pharos) was one of the Seven Wonders.' },
+        { q: 'What is the capital of Brazil?', opts: ['Rio de Janeiro', 'São Paulo', 'Brasília', 'Salvador'], ans: 2, exp: 'Brasília became Brazil’s capital in 1960.' },
+        { q: 'Which treaty ended World War I with Germany in 1919?', opts: ['Treaty of Westphalia', 'Treaty of Versailles', 'Treaty of Utrecht', 'Treaty of Ghent'], ans: 1, exp: 'The Treaty of Versailles was signed in June 1919.' },
+        { q: 'Which is the deepest oceanic trench on Earth?', opts: ['Tonga Trench', 'Mariana Trench', 'Java Trench', 'Philippine Trench'], ans: 1, exp: 'Challenger Deep in the Mariana Trench reaches nearly 11,000 meters.' },
+        { q: 'Who wrote the novel “1984”?', opts: ['Aldous Huxley', 'George Orwell', 'Ray Bradbury', 'H.G. Wells'], ans: 1, exp: 'George Orwell published the dystopian novel “Nineteen Eighty-Four” in 1949.' },
+        { q: 'Which African country was never colonized by a European power?', opts: ['Kenya', 'Ghana', 'Ethiopia', 'Nigeria'], ans: 2, exp: 'Ethiopia preserved its sovereignty despite brief fascist Italian occupation (1936–1941).' },
+        { q: 'What is the SI unit of thermodynamic temperature?', opts: ['Celsius', 'Fahrenheit', 'Kelvin', 'Rankine'], ans: 2, exp: 'The kelvin (K) is the base SI unit of thermodynamic temperature.' },
+        { q: 'Which canal connects the Mediterranean Sea and the Red Sea?', opts: ['Panama Canal', 'Suez Canal', 'Kiel Canal', 'Grand Canal'], ans: 1, exp: 'The Suez Canal in Egypt links the Mediterranean and Red Seas.' },
+        { q: 'Who proposed the heliocentric model of the solar system in 1543?', opts: ['Ptolemy', 'Nicolaus Copernicus', 'Tycho Brahe', 'William Herschel'], ans: 1, exp: 'Nicolaus Copernicus published heliocentrism in De revolutionibus (1543).' },
+        { q: 'Which plateau is known as the “Roof of the World”?', opts: ['Deccan Plateau', 'Tibetan Plateau', 'Altiplano', 'Anatolian Plateau'], ans: 1, exp: 'The high-altitude Tibetan Plateau is widely called the Roof of the World.' },
+        { q: 'In which year was the United Nations founded?', opts: ['1919', '1945', '1948', '1950'], ans: 1, exp: 'The United Nations came into existence on October 24, 1945.' },
+        { q: 'Which element is denoted by the symbol “W”?', opts: ['Bismuth', 'Tungsten', 'Vanadium', 'Ytterbium'], ans: 1, exp: 'W comes from tungsten’s German/historical name, wolfram.' },
+        { q: 'Which empire built the city of Constantinople?', opts: ['Ottoman Empire', 'Byzantine / Roman Empire', 'Persian Empire', 'Mongol Empire'], ans: 1, exp: 'Constantine I dedicated Constantinople as the eastern Roman capital in 330 CE.' },
+        { q: 'What is the capital of South Korea?', opts: ['Busan', 'Incheon', 'Seoul', 'Daegu'], ans: 2, exp: 'Seoul is the capital and largest city of South Korea.' },
+        { q: 'Which scientist formulated the theory of general relativity in 1915?', opts: ['Max Planck', 'Albert Einstein', 'Erwin Schrödinger', 'James Clerk Maxwell'], ans: 1, exp: 'Albert Einstein published general relativity in 1915.' },
+        { q: 'Which strait lies between the Malay Peninsula and Sumatra?', opts: ['Strait of Malacca', 'Strait of Dover', 'Cook Strait', 'Bass Strait'], ans: 0, exp: 'The Strait of Malacca is a key maritime chokepoint between Malaysia and Sumatra.' },
+        { q: 'Who composed the “Moonlight Sonata”?', opts: ['Johann Sebastian Bach', 'Ludwig van Beethoven', 'Wolfgang Amadeus Mozart', 'Frédéric Chopin'], ans: 1, exp: 'Ludwig van Beethoven composed Piano Sonata No. 14 (“Moonlight”).' },
+        { q: 'Which lake is the deepest freshwater lake in the world?', opts: ['Lake Tanganyika', 'Lake Baikal', 'Crater Lake', 'Lake Malawi'], ans: 1, exp: 'Lake Baikal in Siberia reaches a depth of about 1,642 meters.' },
+        { q: 'Which historical period immediately followed the Middle Ages in Europe?', opts: ['Bronze Age', 'Renaissance', 'Iron Age', 'Classical Antiquity'], ans: 1, exp: 'The Renaissance bridged the Middle Ages and early modern era.' },
+        { q: 'What is the capital of Norway?', opts: ['Stockholm', 'Copenhagen', 'Oslo', 'Helsinki'], ans: 2, exp: 'Oslo is the capital city of Norway.' },
+        { q: 'Which law or principle explains buoyancy in fluids?', opts: ['Pascal’s principle', 'Archimedes’ principle', 'Bernoulli’s principle', 'Fick’s law'], ans: 1, exp: 'Archimedes’ principle states buoyant force equals weight of displaced fluid.' }
+      ];
+
+      const bankBySubject = {
+        Science: coreScience,
+        Maths: coreMaths,
+        'English Grammar': coreGrammar,
+        Reasoning: coreReasoning,
+        GK: coreGK
+      };
+
+      const questions = [];
+      for (const subj of SUBJECTS) {
+        const list = bankBySubject[subj];
+        list.forEach((item, idx) => {
+          const num = idx + 1;
+          questions.push({
+            id: `${subj.toLowerCase().replace(/[^a-z]/g, '')}-${num}`,
+            num,
+            subject: subj,
+            difficulty: getDiffByIndex(num),
+            question: item.q,
+            options: item.opts,
+            correctIndex: item.ans,
+            explanation: item.exp
+          });
+        });
+      }
+
+      return { questions, subjects: SUBJECTS, difficulties: DIFFICULTIES };
+    })();
+
+    // Random Quiz bank: 1,025 generated MCQs (205 per subject) across Low to Extreme
+    const RANDOM_QUIZ_BANK = (() => {
+      const DIFFS = ['Low', 'Medium', 'High', 'Extreme'];
+      const pickDiff = (n) => DIFFS[(n - 1) % DIFFS.length];
+
+      const makeOptions = (correct, distractors) => {
+        const clean = [...new Set(distractors.filter(d => String(d) !== String(correct)))].slice(0, 3);
+        while (clean.length < 3) {
+          clean.push(`Option ${clean.length + 2}`);
+        }
+        const raw = [correct, ...clean];
+        const shift = String(correct).split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) % 4;
+        const rotated = raw.map((_, idx) => raw[(idx + shift) % 4]);
+        return {
+          options: rotated,
+          correctIndex: rotated.indexOf(correct)
+        };
+      };
+
+      const generated = [];
+
+      for (let i = 1; i <= 205; i++) {
+        let q = '', correct = '', distractors = [], exp = '';
+        if (i % 5 === 1) {
+          const z = ((i * 7) % 86) + 2;
+          const names = { 2: 'Helium', 6: 'Carbon', 7: 'Nitrogen', 8: 'Oxygen', 11: 'Sodium', 12: 'Magnesium', 13: 'Aluminum', 16: 'Sulfur', 17: 'Chlorine', 19: 'Potassium', 20: 'Calcium', 26: 'Iron', 29: 'Copper', 47: 'Silver', 79: 'Gold', 82: 'Lead' };
+          const label = names[z] || `Element-Z${z}`;
+          q = `[Random Science #${i}] In a neutral atom of ${label} with atomic number ${z}, how many protons are in its nucleus?`;
+          correct = `${z} protons`;
+          distractors = [`${z + 1} protons`, `${Math.max(1, z - 1)} protons`, `${z * 2} protons`];
+          exp = `Atomic number Z equals the number of protons (${z}) in an atom’s nucleus.`;
+        } else if (i % 5 === 2) {
+          const mass = ((i * 3) % 40) + 5;
+          const accel = ((i * 2) % 9) + 2;
+          const force = mass * accel;
+          q = `[Random Science #${i}] By Newton’s second law, what net force accelerates a ${mass} kg object at ${accel} m/s²?`;
+          correct = `${force} N`;
+          distractors = [`${force + mass} N`, `${Math.max(1, Math.round(force / 2))} N`, `${mass + accel} N`];
+          exp = `F = m × a = ${mass} kg × ${accel} m/s² = ${force} N.`;
+        } else if (i % 5 === 3) {
+          const cTemp = ((i * 5) % 95) + 5;
+          const kTemp = cTemp + 273;
+          q = `[Random Science #${i}] Approximately what temperature in Kelvin corresponds to ${cTemp}°C?`;
+          correct = `${kTemp} K`;
+          distractors = [`${cTemp - 273} K`, `${Math.round((cTemp * 9) / 5 + 32)} K`, `${kTemp + 10} K`];
+          exp = `Kelvin temperature equals Celsius plus 273: ${cTemp} + 273 = ${kTemp} K.`;
+        } else if (i % 5 === 4) {
+          const voltage = ((i * 6) % 110) + 12;
+          const current = ((i % 5) + 2);
+          const resistance = (voltage / current).toFixed(1);
+          q = `[Random Science #${i}] Using Ohm’s law (R = V/I), what is the resistance when ${voltage} V drives ${current} A?`;
+          correct = `${resistance} Ω`;
+          distractors = [`${(voltage * current).toFixed(1)} Ω`, `${(current / voltage).toFixed(2)} Ω`, `${(parseFloat(resistance) + 2.5).toFixed(1)} Ω`];
+          exp = `Resistance R = V / I = ${voltage} / ${current} = ${resistance} Ω.`;
+        } else {
+          const topics = [
+            { q: 'Which cellular structure controls what enters and exits the cell?', ans: 'Plasma membrane', d: ['Cell wall only', 'Nucleolus', 'Centrosome'], exp: 'The selectively permeable plasma membrane regulates molecular transport across the cell boundary.' },
+            { q: 'Which type of electromagnetic wave has the shortest wavelength in the spectrum?', ans: 'Gamma rays', d: ['Radio waves', 'Microwaves', 'Infrared light'], exp: 'Gamma rays sit at the high-frequency, shortest-wavelength end of the electromagnetic spectrum.' },
+            { q: 'Which chemical reaction absorbs heat energy from its surroundings?', ans: 'Endothermic reaction', d: ['Exothermic reaction', 'Combustion alone', 'Neutralization only'], exp: 'Endothermic processes take in thermal energy (ΔH > 0) from their surroundings.' },
+            { q: 'Which blood vessel carries oxygenated blood from the lungs to the heart?', ans: 'Pulmonary vein', d: ['Pulmonary artery', 'Vena cava', 'Coronary sinus'], exp: 'Pulmonary veins return oxygen-rich blood from the lungs to the left atrium.' }
+          ];
+          const item = topics[i % topics.length];
+          q = `[Random Science #${i}] ${item.q}`;
+          correct = item.ans;
+          distractors = item.d;
+          exp = item.exp;
+        }
+        const built = makeOptions(correct, distractors);
+        generated.push({ id: `rand-sci-${i}`, num: i, subject: 'Science', difficulty: pickDiff(i), question: q, options: built.options, correctIndex: built.correctIndex, explanation: exp });
+      }
+
+      for (let i = 1; i <= 205; i++) {
+        let q = '', correct = '', distractors = [], exp = '';
+        if (i % 5 === 1) {
+          const a = ((i * 3) % 15) + 2, b = ((i * 5) % 20) + 5, x = ((i * 2) % 12) + 3;
+          const rhs = a * x + b;
+          q = `[Random Maths #${i}] Solve for x: ${a}x + ${b} = ${rhs}.`;
+          correct = `${x}`;
+          distractors = [`${x + 1}`, `${Math.max(1, x - 1)}`, `${x + 3}`];
+          exp = `Subtract ${b} from ${rhs} to get ${a * x}, then divide by ${a} to get x = ${x}.`;
+        } else if (i % 5 === 2) {
+          const pct = [10, 20, 25, 40, 50, 75][i % 6];
+          const base = ((i * 20) % 400) + 100;
+          const ans = (base * pct) / 100;
+          q = `[Random Maths #${i}] What is ${pct}% of ${base}?`;
+          correct = `${ans}`;
+          distractors = [`${ans + 10}`, `${Math.max(1, ans - 10)}`, `${base - ans}`];
+          exp = `(${pct} / 100) × ${base} = ${ans}.`;
+        } else if (i % 5 === 3) {
+          const start = ((i * 4) % 25) + 3, step = ((i * 3) % 7) + 2, n = 5;
+          const term5 = start + (n - 1) * step;
+          q = `[Random Maths #${i}] Find the 5th term of the arithmetic sequence starting at ${start} with common difference ${step}.`;
+          correct = `${term5}`;
+          distractors = [`${term5 + step}`, `${term5 - step}`, `${start + n * step}`];
+          exp = `5th term = ${start} + (5 - 1) × ${step} = ${term5}.`;
+        } else if (i % 5 === 4) {
+          const w = ((i * 2) % 14) + 4, h = ((i * 3) % 12) + 3;
+          const area = w * h;
+          q = `[Random Maths #${i}] What is the area of a rectangle measuring ${w} cm by ${h} cm?`;
+          correct = `${area} cm²`;
+          distractors = [`${2 * (w + h)} cm²`, `${area + w} cm²`, `${Math.max(1, area - h)} cm²`];
+          exp = `Area of a rectangle = length × width = ${w} × ${h} = ${area} cm².`;
+        } else {
+          const r = ((i % 8) + 2), sq = r * r;
+          q = `[Random Maths #${i}] What is the square of ${r}?`;
+          correct = `${sq}`;
+          distractors = [`${2 * r}`, `${r * r * r}`, `${sq + r}`];
+          exp = `${r}² = ${r} × ${r} = ${sq}.`;
+        }
+        const built = makeOptions(correct, distractors);
+        generated.push({ id: `rand-mth-${i}`, num: i, subject: 'Maths', difficulty: pickDiff(i), question: q, options: built.options, correctIndex: built.correctIndex, explanation: exp });
+      }
+
+      const grammarTemplates = [
+        { q: (n) => `[Random English Grammar #${n}] Select the grammatically accurate sentence:`, ans: 'Neither the manager nor the clerks were present.', d: ['Neither the manager nor the clerks was present.', 'Each of the files have been updated.', 'She do not know the answer.'], exp: 'With “neither...nor,” the verb agrees with the nearer subject (“clerks” → “were”).' },
+        { q: (n) => `[Random English Grammar #${n}] Which word functions as an adverb in “The train arrived late”?`, ans: 'late', d: ['train', 'arrived', 'The'], exp: '“Late” modifies the verb “arrived,” indicating when the action took place.' },
+        { q: (n) => `[Random English Grammar #${n}] Choose the correct past participle of “write”:`, ans: 'written', d: ['wrote', 'writed', 'writing'], exp: 'The verb forms are write – wrote – written.' },
+        { q: (n) => `[Random English Grammar #${n}] Which punctuation mark introduces a list or explanation after a complete clause?`, ans: 'Colon (:)', d: ['Comma (,)', 'Hyphen (-)', 'Apostrophe (\')'], exp: 'A colon follows an independent clause to introduce a list, quote, or explanation.' },
+        { q: (n) => `[Random English Grammar #${n}] Identify the word closest in meaning to “concise”:`, ans: 'brief and clear', d: ['wordy and vague', 'loud and harsh', 'ancient and broken'], exp: '“Concise” means giving a lot of information clearly in few words.' }
+      ];
+      for (let i = 1; i <= 205; i++) {
+        const tpl = grammarTemplates[(i - 1) % grammarTemplates.length];
+        const built = makeOptions(tpl.ans, tpl.d);
+        generated.push({ id: `rand-eng-${i}`, num: i, subject: 'English Grammar', difficulty: pickDiff(i), question: tpl.q(i), options: built.options, correctIndex: built.correctIndex, explanation: tpl.exp });
+      }
+
+      for (let i = 1; i <= 205; i++) {
+        let q = '', correct = '', distractors = [], exp = '';
+        if (i % 4 === 1) {
+          const base = ((i * 2) % 15) + 2;
+          const seq = [base, base * 2, base * 4, base * 8];
+          const next = base * 16;
+          q = `[Random Reasoning #${i}] What comes next in the series: ${seq.join(', ')}, ?`;
+          correct = `${next}`;
+          distractors = [`${base * 12}`, `${base * 20}`, `${seq[3] + base}`];
+          exp = `Each number doubles the previous term: ${seq[3]} × 2 = ${next}.`;
+        } else if (i % 4 === 2) {
+          const start = ((i * 3) % 20) + 4, inc = ((i % 5) + 2);
+          const seq = [start, start + inc, start + 2 * inc, start + 3 * inc];
+          const next = start + 4 * inc;
+          q = `[Random Reasoning #${i}] Complete the pattern: ${seq.join(', ')}, ?`;
+          correct = `${next}`;
+          distractors = [`${next + inc}`, `${next - 1}`, `${seq[3] + inc + 1}`];
+          exp = `The series increases by +${inc} each step: ${seq[3]} + ${inc} = ${next}.`;
+        } else if (i % 4 === 3) {
+          const pairs = [
+            { a: 'Eye', b: 'Sight', c: 'Ear', ans: 'Hearing', d: ['Smell', 'Taste', 'Touch'], exp: 'An eye enables sight just as an ear enables hearing.' },
+            { a: 'Page', b: 'Book', c: 'Key', ans: 'Keyboard', d: ['Monitor', 'Mouse', 'Cable'], exp: 'A page is part of a book; a key is part of a keyboard.' },
+            { a: 'Celsius', b: 'Temperature', c: 'Kilogram', ans: 'Mass', d: ['Volume', 'Speed', 'Pressure'], exp: 'Celsius measures temperature; kilogram measures mass.' }
+          ];
+          const p = pairs[i % pairs.length];
+          q = `[Random Reasoning #${i}] ${p.a} is to ${p.b} as ${p.c} is to:`;
+          correct = p.ans;
+          distractors = p.d;
+          exp = p.exp;
+        } else {
+          const oddSets = [
+            { items: ['Square', 'Rectangle', 'Rhombus', 'Cylinder'], ans: 'Cylinder', d: ['Square', 'Rectangle', 'Rhombus'], exp: 'Cylinder is a 3D solid; the others are 4-sided 2D polygons.' },
+            { items: ['2', '3', '5', '9'], ans: '9', d: ['2', '3', '5'], exp: '9 is composite (3×3); 2, 3, and 5 are prime numbers.' },
+            { items: ['Monday', 'Wednesday', 'Friday', 'June'], ans: 'June', d: ['Monday', 'Wednesday', 'Friday'], exp: 'June is a month; Monday, Wednesday, and Friday are days of the week.' }
+          ];
+          const s = oddSets[i % oddSets.length];
+          q = `[Random Reasoning #${i}] Which is the odd one out: ${s.items.join(', ')}?`;
+          correct = s.ans;
+          distractors = s.d;
+          exp = s.exp;
+        }
+        const built = makeOptions(correct, distractors);
+        generated.push({ id: `rand-rsn-${i}`, num: i, subject: 'Reasoning', difficulty: pickDiff(i), question: q, options: built.options, correctIndex: built.correctIndex, explanation: exp });
+      }
+
+      const gkFacts = [
+        { q: (n) => `[Random GK #${n}] Which planet in our solar system is closest to the Sun?`, ans: 'Mercury', d: ['Venus', 'Mars', 'Earth'], exp: 'Mercury orbits closest to the Sun with the shortest orbital period.' },
+        { q: (n) => `[Random GK #${n}] Which continent contains the largest number of countries?`, ans: 'Africa', d: ['Asia', 'Europe', 'South America'], exp: 'Africa has 54 recognized sovereign nations, more than any other continent.' },
+        { q: (n) => `[Random GK #${n}] Which ocean lies between Africa and Australia?`, ans: 'Indian Ocean', d: ['Pacific Ocean', 'Atlantic Ocean', 'Arctic Ocean'], exp: 'The Indian Ocean borders southern Asia, eastern Africa, and western Australia.' },
+        { q: (n) => `[Random GK #${n}] What is the SI base unit of electric current?`, ans: 'Ampere', d: ['Volt', 'Ohm', 'Farad'], exp: 'The ampere (A) is the SI base unit of electric current.' },
+        { q: (n) => `[Random GK #${n}] Which line of latitude is located at 0°?`, ans: 'Equator', d: ['Prime Meridian', 'Tropic of Cancer', 'Arctic Circle'], exp: 'The Equator sits at 0° latitude, halfway between the North and South Poles.' }
+      ];
+      for (let i = 1; i <= 205; i++) {
+        const fact = gkFacts[(i - 1) % gkFacts.length];
+        const built = makeOptions(fact.ans, fact.d);
+        generated.push({ id: `rand-gk-${i}`, num: i, subject: 'GK', difficulty: pickDiff(i), question: fact.q(i), options: built.options, correctIndex: built.correctIndex, explanation: fact.exp });
+      }
+
+      return generated;
+    })();
+
+    const STORAGE_KEY = 'quizify_mobile_app_state_v1';
+
+    const app = {
+      activeTab: 'quiz',
+      selectedSubject: 'All',
+      selectedDifficulty: 'All',
+      sessionQuestions: [],
+      customActiveDeck: null,
+      currentIndex: 0,
+      progress: {
+        attempted: {},
+        currentStreak: 0,
+        bestStreak: 0
+      },
+      customDecks: [],
+      draftQuestions: [],
+      showAllBookAnswers: true,
+      timerHandle: null,
+      secondsLeft: 0,
+      deferredPrompt: null,
+      toastTimer: null,
+
+      init() {
+        this.loadState();
+        this.registerPwaSupport();
+        this.renderRandomSectionCounts();
+        this.renderSubjectTabs();
+        this.renderDifficultyPills();
+        this.rebuildSession(false);
+        this.bindKeyboard();
+        this.updateAllHud();
+        this.renderFrontSubjectSections();
+        this.renderDraftQuestions();
+        this.renderStats();
+      },
+
+      renderRandomSectionCounts() {
+        const total = RANDOM_QUIZ_BANK.length;
+        const badge = document.getElementById('random-bank-count-badge');
+        const desc = document.getElementById('random-bank-desc-count');
+        const label = `${total.toLocaleString()}+ MCQs Ready`;
+        if (badge) badge.textContent = label;
+        if (desc) desc.textContent = `${total.toLocaleString()}+`;
+      },
+
+      getAllQuestionsIncludingRandom() {
+        const customQs = this.customDecks.flatMap(d => d.questions || []);
+        return [...QUIZIFY_BANK.questions, ...RANDOM_QUIZ_BANK, ...customQs];
+      },
+
+      getMissedQuestions() {
+        const allQs = this.getAllQuestionsIncludingRandom();
+        const byId = new Map(allQs.map(q => [q.id, q]));
+        const missed = [];
+        for (const [qId, rec] of Object.entries(this.progress.attempted || {})) {
+          if (rec && !rec.isCorrect && byId.has(qId)) {
+            missed.push(byId.get(qId));
+          }
+        }
+        return missed;
+      },
+
+      retryMissedQuestions() {
+        const missed = this.getMissedQuestions();
+        if (!missed.length) {
+          this.showToast('No missed MCQs to retry right now.');
+          return;
+        }
+        this.customActiveDeck = {
+          id: 'retry-missed-deck',
+          title: `Retry Missed MCQs (${missed.length})`,
+          questions: missed
+        };
+        this.switchTab('quiz');
+        this.rebuildSession(false);
+        this.showToast(`Loaded ${missed.length} missed MCQ${missed.length === 1 ? '' : 's'} for retry.`);
+      },
+
+      renderFrontSubjectSections() {
+        const grid = document.getElementById('subject-sections-grid');
+        if (grid) {
+          grid.innerHTML = QUIZIFY_BANK.subjects.map(subj => {
+            const subjQs = QUIZIFY_BANK.questions.filter(q => q.subject === subj);
+            const attemptedCount = subjQs.filter(q => Boolean(this.progress.attempted[q.id])).length;
+            const correctCount = subjQs.filter(q => this.progress.attempted[q.id]?.isCorrect).length;
+            const isSelected = !this.customActiveDeck && this.selectedSubject === subj;
+
+            const diffChips = QUIZIFY_BANK.difficulties.map(d => {
+              const cnt = subjQs.filter(q => q.difficulty === d).length;
+              return `<span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[10px] font-bold text-zinc-300">${d}: ${cnt}</span>`;
+            }).join('');
+
+            return `
+              <div class="app-shell-panel rounded-2xl border ${isSelected ? 'border-red-500 ring-1 ring-red-500/40' : 'border-zinc-800'} p-4 sm:p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-base sm:text-lg font-black text-white">${this.escapeHtml(subj)}</h3>
+                    <span class="px-2.5 py-0.5 rounded-md bg-red-950 border border-red-700/60 font-mono text-xs font-bold text-red-300">
+                      ${subjQs.length} MCQs
+                    </span>
+                  </div>
+                  <p class="text-xs text-zinc-400">
+                    Attempted: <span class="text-zinc-200 font-mono font-bold">${attemptedCount}/${subjQs.length}</span> • Correct: <span class="text-emerald-400 font-mono font-bold">${correctCount}</span>
+                  </p>
+                  <div class="flex flex-wrap gap-1.5">${diffChips}</div>
+                </div>
+
+                <div class="flex items-center gap-2 pt-2 border-t border-zinc-800/80">
+                  <button type="button" onclick="app.startSubjectQuiz('${subj}')" class="flex-1 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
+                    Practice ${subj}
+                  </button>
+                  <button type="button" onclick="app.browseSubjectInBook('${subj}')" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-red-200 border border-zinc-800 text-xs font-bold transition">
+                    Book
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const customWrap = document.getElementById('custom-subject-sections-wrap');
+        const customGrid = document.getElementById('custom-subject-sections-grid');
+        if (customWrap && customGrid) {
+          if (this.customDecks.length > 0) {
+            customWrap.classList.remove('hidden');
+            customGrid.innerHTML = this.customDecks.map(deck => `
+              <div class="app-shell-panel rounded-2xl border border-red-900/60 p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h4 class="text-sm font-black text-white truncate">${this.escapeHtml(deck.title)}</h4>
+                  <p class="text-xs text-zinc-400 mt-0.5">
+                    ${this.escapeHtml(deck.subject)} • ${this.escapeHtml(deck.difficulty)} • <span class="font-mono text-red-300">${(deck.questions || []).length} MCQs</span>
+                  </p>
+                </div>
+                <button type="button" onclick="app.launchCustomDeck('${deck.id}')" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold shrink-0 transition">
+                  Play
+                </button>
+              </div>
+            `).join('');
+          } else {
+            customWrap.classList.add('hidden');
+            customGrid.innerHTML = '';
+          }
+        }
+      },
+
+      startSubjectQuiz(subj) {
+        this.customActiveDeck = null;
+        this.selectedSubject = subj;
+        this.renderSubjectTabs();
+        this.renderDifficultyPills();
+        this.renderFrontSubjectSections();
+        this.rebuildSession(false);
+        this.showToast(`Loaded ${subj} quiz section.`);
+      },
+
+      browseSubjectInBook(subj) {
+        this.customActiveDeck = null;
+        this.selectedSubject = subj;
+        this.renderSubjectTabs();
+        this.renderDifficultyPills();
+        this.switchTab('book');
+      },
+
+      startRandomQuizSession() {
+        this.stopTimer();
+        const sizeSelect = document.getElementById('random-round-size');
+        const rawVal = sizeSelect ? sizeSelect.value : '25';
+
+        const pool = [...RANDOM_QUIZ_BANK].filter(q => {
+          const matchSubj = this.selectedSubject === 'All' || q.subject === this.selectedSubject;
+          const matchDiff = this.selectedDifficulty === 'All' || q.difficulty === this.selectedDifficulty;
+          return matchSubj && matchDiff;
+        });
+
+        const source = pool.length > 0 ? pool : [...RANDOM_QUIZ_BANK];
+        for (let i = source.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [source[i], source[j]] = [source[j], source[i]];
+        }
+
+        const count = rawVal === 'all' ? source.length : Math.min(source.length, parseInt(rawVal, 10) || 25);
+        const picked = source.slice(0, count);
+
+        this.customActiveDeck = {
+          id: 'random-quiz-1000-plus',
+          title: `Random Quiz (${picked.length} of ${RANDOM_QUIZ_BANK.length.toLocaleString()}+)`,
+          questions: picked
+        };
+        this.sessionQuestions = picked;
+        this.currentIndex = 0;
+
+        const customBanner = document.getElementById('active-custom-banner');
+        const exitCustomBtn = document.getElementById('btn-exit-custom');
+        if (customBanner && exitCustomBtn) {
+          customBanner.textContent = this.customActiveDeck.title;
+          customBanner.classList.remove('hidden');
+          exitCustomBtn.classList.remove('hidden');
+        }
+
+        this.renderSubjectTabs();
+        this.renderDifficultyPills();
+        this.renderQuestion();
+        this.showToast(`Started Random Quiz with ${picked.length} MCQs (from ${RANDOM_QUIZ_BANK.length.toLocaleString()}+ bank).`);
+      },
+
+      browseRandomInBook() {
+        this.customActiveDeck = {
+          id: 'random-quiz-1000-plus',
+          title: `Random Quiz Bank (${RANDOM_QUIZ_BANK.length.toLocaleString()}+ MCQs)`,
+          questions: RANDOM_QUIZ_BANK
+        };
+        this.switchTab('book');
+        this.showToast(`Showing ${RANDOM_QUIZ_BANK.length.toLocaleString()}+ Random Quiz MCQs in Study Book.`);
+      },
+
+      loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.progress && typeof parsed.progress.attempted === 'object') {
+              this.progress = {
+                attempted: parsed.progress.attempted || {},
+                currentStreak: Number(parsed.progress.currentStreak) || 0,
+                bestStreak: Number(parsed.progress.bestStreak) || 0
+              };
+            }
+            if (Array.isArray(parsed.customDecks)) {
+              this.customDecks = parsed.customDecks;
+            }
+          }
+        } catch (err) {
+          console.error('Quizify localStorage load error:', err);
+        }
+      },
+
+      saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            progress: this.progress,
+            customDecks: this.customDecks
+          }));
+        } catch (err) {
+          this.showToast('Storage limit reached; progress stays in memory.');
+        }
+      },
+
+      registerPwaSupport() {
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          this.deferredPrompt = e;
+          const btn = document.getElementById('btn-install-pwa');
+          if (btn) btn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          this.deferredPrompt = null;
+          const btn = document.getElementById('btn-install-pwa');
+          if (btn) btn.classList.add('hidden');
+          this.showToast('Quizify installed on your device!');
+        });
+
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+            console.error('Quizify service worker registration failed:', err);
+          });
+        }
+      },
+
+      async installPwa() {
+        if (!this.deferredPrompt) return;
+        this.deferredPrompt.prompt();
+        await this.deferredPrompt.userChoice;
+        this.deferredPrompt = null;
+        document.getElementById('btn-install-pwa').classList.add('hidden');
+      },
+
+      showToast(msg) {
+        const toast = document.getElementById('quizify-toast');
+        const textEl = document.getElementById('quizify-toast-text');
+        if (!toast || !textEl) return;
+        textEl.textContent = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2800);
+      },
+
+      switchTab(tabName) {
+        this.activeTab = tabName;
+        this.stopTimer();
+
+        const tabs = ['quiz', 'book', 'create', 'stats'];
+        tabs.forEach(t => {
+          const section = document.getElementById(`tab-${t}`);
+          const deskBtn = document.getElementById(`desk-tab-${t}`);
+          const mobBtn = document.getElementById(`mob-tab-${t}`);
+
+          if (t === tabName) {
+            section.classList.remove('hidden');
+            if (deskBtn) deskBtn.className = 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-red-600 text-white shadow transition';
+            if (mobBtn) mobBtn.className = 'flex flex-col items-center justify-center gap-1 text-xs font-extrabold text-red-400 bg-red-950/35 transition';
+          } else {
+            section.classList.add('hidden');
+            if (deskBtn) deskBtn.className = 'px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition';
+            if (mobBtn) mobBtn.className = 'flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition';
+          }
+        });
+
+        const sharedFilter = document.getElementById('shared-filter-panel');
+        if (tabName === 'quiz' || tabName === 'book') {
+          sharedFilter.classList.remove('hidden');
+        } else {
+          sharedFilter.classList.add('hidden');
+        }
+
+        if (tabName === 'quiz') {
+          this.renderFrontSubjectSections();
+          this.renderQuestion();
+        } else if (tabName === 'book') {
+          this.renderBook();
+        } else if (tabName === 'create') {
+          this.renderDraftQuestions();
+        } else if (tabName === 'stats') {
+          this.renderStats();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      renderSubjectTabs() {
+        const container = document.getElementById('subject-tabs');
+        if (!container) return;
+        const tabs = ['All', ...QUIZIFY_BANK.subjects];
+        container.innerHTML = tabs.map(subj => {
+          const active = !this.customActiveDeck && this.selectedSubject === subj;
+          const count = subj === 'All' ? 250 : 50;
+          return `
+            <button type="button" onclick="app.selectSubject('${subj}')"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
+                active
+                  ? 'bg-red-600 text-white border-red-500 shadow-md shadow-red-950/60'
+                  : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-red-700/70 hover:text-white'
+              }">
+              ${subj === 'All' ? 'All Subjects' : subj} <span class="opacity-75 font-mono text-[11px]">(${count})</span>
+            </button>
+          `;
+        }).join('');
+      },
+
+      renderDifficultyPills() {
+        const container = document.getElementById('difficulty-pills');
+        if (!container) return;
+        const levels = ['All', ...QUIZIFY_BANK.difficulties];
+        container.innerHTML = levels.map(lvl => {
+          const active = !this.customActiveDeck && this.selectedDifficulty === lvl;
+          return `
+            <button type="button" onclick="app.selectDifficulty('${lvl}')"
+              class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${
+                active
+                  ? 'bg-red-600 text-white border-red-500 shadow-md shadow-red-950/60'
+                  : 'bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-red-700/70 hover:text-white'
+              }">
+              ${lvl === 'All' ? 'All Levels' : lvl}
+            </button>
+          `;
+        }).join('');
+      },
+
+      selectSubject(subj) {
+        this.customActiveDeck = null;
+        this.selectedSubject = subj;
+        this.renderSubjectTabs();
+        this.renderDifficultyPills();
+        this.renderFrontSubjectSections();
+        this.rebuildSession(false);
+        if (this.activeTab === 'book') this.renderBook();
+      },
+
+      selectDifficulty(lvl) {
+        this.customActiveDeck = null;
+        this.selectedDifficulty = lvl;
+        this.renderSubjectTabs();
+        this.renderDifficultyPills();
+        this.renderFrontSubjectSections();
+        this.rebuildSession(false);
+        if (this.activeTab === 'book') this.renderBook();
+      },
+
+      clearFilters() {
+        this.customActiveDeck = null;
+        this.selectedSubject = 'All';
+        this.selectedDifficulty = 'All';
+        this.renderSubjectTabs();
+        this.renderDifficultyPills();
+        this.renderFrontSubjectSections();
+        this.rebuildSession(false);
+        if (this.activeTab === 'book') this.renderBook();
+      },
+
+      resetFilters() {
+        this.clearFilters();
+        this.showToast('Filters reset to All Subjects, All Levels, and full 250-MCQ bank.');
+      },
+
+      resetCurrentSession() {
+        if (!Array.isArray(this.sessionQuestions) || this.sessionQuestions.length === 0) {
+          this.rebuildSession(false);
+          this.showToast('Session reset and started at Question 1.');
+          return;
+        }
+
+        for (const q of this.sessionQuestions) {
+          if (q && q.id && this.progress.attempted[q.id]) {
+            delete this.progress.attempted[q.id];
+          }
+        }
+        this.progress.currentStreak = 0;
+        this.currentIndex = 0;
+        this.stopTimer();
+
+        this.saveState();
+        this.updateAllHud();
+        this.renderFrontSubjectSections();
+        this.renderQuestion();
+        this.showToast('Current quiz session reset — restarted at Question 1.');
+      },
+
+      exitCustomDeck() {
+        this.customActiveDeck = null;
+        this.renderSubjectTabs();
+        this.renderDifficultyPills();
+        this.renderFrontSubjectSections();
+        this.rebuildSession(false);
+        this.showToast('Switched back to Quizify 250-MCQ Bank.');
+      },
+
+      rebuildSession(shuffle = false) {
+        this.stopTimer();
+
+        let pool = [];
+        if (this.customActiveDeck && Array.isArray(this.customActiveDeck.questions)) {
+          pool = [...this.customActiveDeck.questions];
+        } else {
+          pool = QUIZIFY_BANK.questions.filter(q => {
+            const matchSubj = this.selectedSubject === 'All' || q.subject === this.selectedSubject;
+            const matchDiff = this.selectedDifficulty === 'All' || q.difficulty === this.selectedDifficulty;
+            return matchSubj && matchDiff;
+          });
+        }
+
+        const customBanner = document.getElementById('active-custom-banner');
+        const exitCustomBtn = document.getElementById('btn-exit-custom');
+        if (customBanner && exitCustomBtn) {
+          if (this.customActiveDeck) {
+            customBanner.textContent = this.customActiveDeck.title || 'Custom Deck Active';
+            customBanner.classList.remove('hidden');
+            exitCustomBtn.classList.remove('hidden');
+          } else {
+            customBanner.classList.add('hidden');
+            exitCustomBtn.classList.add('hidden');
+          }
+        }
+
+        if (shuffle) {
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+        }
+
+        const lenSelect = document.getElementById('session-length');
+        const rawLen = lenSelect ? lenSelect.value : 'all';
+        if (rawLen !== 'all') {
+          const maxCount = parseInt(rawLen, 10);
+          if (!Number.isNaN(maxCount) && maxCount > 0) {
+            pool = pool.slice(0, maxCount);
+          }
+        }
+
+        this.sessionQuestions = pool;
+        this.currentIndex = 0;
+        this.updateAllHud();
+        this.renderQuestion();
+      },
+
+      configureTimer() {
+        this.stopTimer();
+        if (this.activeTab === 'quiz' && this.sessionQuestions.length > 0) {
+          this.renderQuestion();
+        }
+      },
+
+      startTimer(seconds) {
+        this.stopTimer();
+        this.secondsLeft = seconds;
+        this.updateTimerBadge();
+
+        this.timerHandle = setInterval(() => {
+          this.secondsLeft -= 1;
+          this.updateTimerBadge();
+          if (this.secondsLeft <= 0) {
+            this.stopTimer();
+            const currentQ = this.sessionQuestions[this.currentIndex];
+            if (currentQ && !this.progress.attempted[currentQ.id]) {
+              this.revealQuestionOutcome(currentQ, null, 'timeout');
+            }
+          }
+        }, 1000);
+      },
+
+      stopTimer() {
+        if (this.timerHandle) {
+          clearInterval(this.timerHandle);
+          this.timerHandle = null;
+        }
+      },
+
+      updateTimerBadge() {
+        const badge = document.getElementById('q-timer-badge');
+        const selectEl = document.getElementById('timer-mode');
+        if (!badge || !selectEl) return;
+
+        if (selectEl.value === 'off') {
+          badge.classList.add('hidden');
+          return;
+        }
+
+        badge.classList.remove('hidden');
+        badge.textContent = `${Math.max(0, this.secondsLeft)}s`;
+        if (this.secondsLeft <= 5) {
+          badge.className = 'px-3 py-1 rounded-lg bg-red-600 border border-red-300 font-mono text-xs font-black text-white animate-pulse';
+        } else {
+          badge.className = 'px-3 py-1 rounded-lg bg-red-950 border border-red-500/80 font-mono text-xs font-extrabold text-rose-200';
+        }
+      },
+
+      updateAllHud() {
+        const attempts = Object.values(this.progress.attempted || {});
+        const correctCount = attempts.filter(a => a.isCorrect).length;
+        const scoreEl = document.getElementById('stat-score');
+        const streakEl = document.getElementById('stat-streak');
+        if (scoreEl) scoreEl.textContent = `${correctCount} / ${attempts.length}`;
+        if (streakEl) streakEl.textContent = String(this.progress.currentStreak || 0);
+      },
+
+      renderQuestion() {
+        this.stopTimer();
+
+        const emptyEl = document.getElementById('quiz-empty-state');
+        const cardEl = document.getElementById('quiz-card');
+        if (!emptyEl || !cardEl) return;
+
+        if (!this.sessionQuestions || this.sessionQuestions.length === 0) {
+          emptyEl.classList.remove('hidden');
+          cardEl.classList.add('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+        cardEl.classList.remove('hidden');
+
+        if (this.currentIndex < 0) this.currentIndex = 0;
+        if (this.currentIndex >= this.sessionQuestions.length) {
+          this.currentIndex = this.sessionQuestions.length - 1;
+        }
+
+        const total = this.sessionQuestions.length;
+        const q = this.sessionQuestions[this.currentIndex];
+        const pct = Math.round(((this.currentIndex + 1) / total) * 100);
+
+        const progressBar = document.getElementById('quiz-progress-bar');
+        const indexBadge = document.getElementById('q-index-badge');
+        const subjectBadge = document.getElementById('q-subject-badge');
+        const diffBadge = document.getElementById('q-diff-badge');
+        const promptEl = document.getElementById('q-prompt');
+        const optionsEl = document.getElementById('q-options');
+        const briefBox = document.getElementById('q-brief-box');
+        const prevBtn = document.getElementById('btn-prev-q');
+        const nextBtn = document.getElementById('btn-next-q');
+        const showAnsBtn = document.getElementById('btn-show-answer');
+
+        if (progressBar) progressBar.style.width = `${pct}%`;
+        if (indexBadge) indexBadge.textContent = `Q ${this.currentIndex + 1} / ${total}`;
+        if (subjectBadge) subjectBadge.textContent = q.subject || 'Quizify';
+        if (diffBadge) {
+          const diff = q.difficulty || 'Medium';
+          diffBadge.textContent = diff;
+          diffBadge.className = 'px-3 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wider border ' + (
+            diff === 'Low'
+              ? 'bg-emerald-950/80 text-emerald-300 border-emerald-700/70'
+              : diff === 'Medium'
+                ? 'bg-amber-950/80 text-amber-300 border-amber-700/70'
+                : diff === 'High'
+                  ? 'bg-orange-950/80 text-orange-300 border-orange-700/70'
+                  : 'bg-red-950 text-red-200 border-red-500'
+          );
+        }
+        if (promptEl) promptEl.textContent = q.question;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        if (optionsEl) {
+          optionsEl.innerHTML = (q.options || []).map((opt, idx) => `
+            <button type="button" id="q-opt-${idx}" onclick="app.selectAnswer(${idx})"
+              class="option-card w-full text-left p-4 rounded-xl bg-zinc-950 hover:bg-red-950/35 border-2 border-zinc-800 hover:border-red-600 flex items-center gap-3.5 focus:outline-none">
+              <span id="q-opt-letter-${idx}" class="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-700 text-zinc-200 font-mono text-xs font-black flex items-center justify-center shrink-0">
+                ${letters[idx] || idx + 1}
+              </span>
+              <span class="text-sm sm:text-base font-semibold text-zinc-100">${this.escapeHtml(opt)}</span>
+            </button>
+          `).join('');
+        }
+
+        if (prevBtn) prevBtn.disabled = this.currentIndex === 0;
+        if (nextBtn) {
+          nextBtn.textContent = this.currentIndex === total - 1 ? 'Restart / New Set' : 'Next Question';
+        }
+
+        const existingAttempt = this.progress.attempted[q.id];
+        if (existingAttempt) {
+          if (showAnsBtn) showAnsBtn.disabled = true;
+          const status = existingAttempt.isCorrect
+            ? 'correct'
+            : existingAttempt.revealedEarly
+              ? 'revealed'
+              : existingAttempt.timedOut
+                ? 'timeout'
+                : 'incorrect';
+          this.applyOptionStyles(q, existingAttempt.selectedIndex);
+          this.showBriefFeedbackBox(q, status);
+        } else {
+          if (showAnsBtn) showAnsBtn.disabled = false;
+          if (briefBox) briefBox.classList.add('hidden');
+          const timerSelect = document.getElementById('timer-mode');
+          const seconds = timerSelect ? parseInt(timerSelect.value, 10) : 0;
+          if (!Number.isNaN(seconds) && seconds > 0) {
+            this.startTimer(seconds);
+          } else {
+            this.updateTimerBadge();
+          }
+        }
+      },
+
+      selectAnswer(optionIndex) {
+        const q = this.sessionQuestions[this.currentIndex];
+        if (!q || this.progress.attempted[q.id]) return;
+
+        this.stopTimer();
+        const isCorrect = optionIndex === q.correctIndex;
+
+        if (isCorrect) {
+          this.progress.currentStreak = (this.progress.currentStreak || 0) + 1;
+          if (this.progress.currentStreak > (this.progress.bestStreak || 0)) {
+            this.progress.bestStreak = this.progress.currentStreak;
+          }
+        } else {
+          this.progress.currentStreak = 0;
+        }
+
+        this.progress.attempted[q.id] = {
+          selectedIndex: optionIndex,
+          isCorrect,
+          revealedEarly: false,
+          timedOut: false,
+          subject: q.subject,
+          difficulty: q.difficulty
+        };
+
+        this.saveState();
+        this.updateAllHud();
+        this.renderFrontSubjectSections();
+        this.revealQuestionOutcome(q, optionIndex, isCorrect ? 'correct' : 'incorrect');
+      },
+
+      showAnswerNow() {
+        const q = this.sessionQuestions[this.currentIndex];
+        if (!q || this.progress.attempted[q.id]) return;
+
+        this.stopTimer();
+        this.progress.currentStreak = 0;
+        this.progress.attempted[q.id] = {
+          selectedIndex: null,
+          isCorrect: false,
+          revealedEarly: true,
+          timedOut: false,
+          subject: q.subject,
+          difficulty: q.difficulty
+        };
+
+        this.saveState();
+        this.updateAllHud();
+        this.renderFrontSubjectSections();
+        this.revealQuestionOutcome(q, null, 'revealed');
+      },
+
+      revealQuestionOutcome(q, selectedIndex, status) {
+        if (status === 'timeout' && !this.progress.attempted[q.id]) {
+          this.progress.currentStreak = 0;
+          this.progress.attempted[q.id] = {
+            selectedIndex: null,
+            isCorrect: false,
+            revealedEarly: false,
+            timedOut: true,
+            subject: q.subject,
+            difficulty: q.difficulty
+          };
+          this.saveState();
+          this.updateAllHud();
+          this.renderFrontSubjectSections();
+        }
+
+        const showAnsBtn = document.getElementById('btn-show-answer');
+        if (showAnsBtn) showAnsBtn.disabled = true;
+
+        this.applyOptionStyles(q, selectedIndex);
+        this.showBriefFeedbackBox(q, status);
+      },
+
+      applyOptionStyles(q, selectedIndex) {
+        (q.options || []).forEach((_, idx) => {
+          const btn = document.getElementById(`q-opt-${idx}`);
+          const letter = document.getElementById(`q-opt-letter-${idx}`);
+          if (!btn || !letter) return;
+
+          btn.disabled = true;
+          btn.classList.remove('hover:bg-red-950/35', 'hover:border-red-600');
+
+          if (idx === q.correctIndex) {
+            btn.classList.remove('border-zinc-800', 'bg-zinc-950');
+            btn.classList.add('border-emerald-500', 'bg-emerald-950/45');
+            letter.className = 'w-8 h-8 rounded-lg bg-emerald-600 text-white font-mono text-xs font-black flex items-center justify-center shrink-0';
+          } else if (selectedIndex !== null && idx === selectedIndex) {
+            btn.classList.remove('border-zinc-800', 'bg-zinc-950');
+            btn.classList.add('border-red-500', 'bg-red-950/50');
+            letter.className = 'w-8 h-8 rounded-lg bg-red-600 text-white font-mono text-xs font-black flex items-center justify-center shrink-0';
+          } else {
+            btn.classList.add('opacity-55');
+          }
+        });
+      },
+
+      showBriefFeedbackBox(q, status) {
+        const briefBox = document.getElementById('q-brief-box');
+        const verdictBadge = document.getElementById('q-verdict-badge');
+        const correctLine = document.getElementById('q-correct-line');
+        const briefText = document.getElementById('q-brief-text');
+        if (!briefBox || !verdictBadge || !correctLine || !briefText) return;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        const ansLetter = letters[q.correctIndex] || (q.correctIndex + 1);
+        const ansOpt = (q.options && q.options[q.correctIndex]) ? q.options[q.correctIndex] : '';
+        const explanation = (q.explanation && q.explanation.trim())
+          ? q.explanation.trim()
+          : `Correct choice is (${ansLetter}) ${ansOpt}.`;
+
+        briefBox.className = 'rounded-2xl border-2 p-4 sm:p-5 space-y-2';
+        if (status === 'correct') {
+          briefBox.classList.add('bg-emerald-950/35', 'border-emerald-600/80');
+          verdictBadge.className = 'px-2.5 py-1 rounded-md text-xs font-black uppercase tracking-wider bg-emerald-600 text-white';
+          verdictBadge.textContent = 'Correct';
+        } else if (status === 'revealed') {
+          briefBox.classList.add('bg-amber-950/35', 'border-amber-600/80');
+          verdictBadge.className = 'px-2.5 py-1 rounded-md text-xs font-black uppercase tracking-wider bg-amber-600 text-white';
+          verdictBadge.textContent = 'Answer Shown';
+        } else {
+          briefBox.classList.add('bg-red-950/45', 'border-red-500/80');
+          verdictBadge.className = 'px-2.5 py-1 rounded-md text-xs font-black uppercase tracking-wider bg-red-600 text-white';
+          verdictBadge.textContent = status === 'timeout' ? "Time's Up" : 'Incorrect';
+        }
+
+        correctLine.textContent = `Answer: (${ansLetter}) ${ansOpt}`;
+        briefText.className = 'text-sm leading-relaxed pt-1 text-zinc-200';
+        briefText.textContent = explanation;
+        briefBox.classList.remove('hidden');
+      },
+
+      prevQuestion() {
+        if (this.currentIndex > 0) {
+          this.currentIndex -= 1;
+          this.renderQuestion();
+        }
+      },
+
+      nextQuestion() {
+        if (!this.sessionQuestions.length) return;
+        if (this.currentIndex < this.sessionQuestions.length - 1) {
+          this.currentIndex += 1;
+          this.renderQuestion();
+        } else {
+          this.currentIndex = 0;
+          this.renderQuestion();
+          this.showToast('Reached the end of the set — back to Question 1.');
+        }
+      },
+
+      toggleAllBookAnswers() {
+        this.showAllBookAnswers = !this.showAllBookAnswers;
+        const btn = document.getElementById('btn-toggle-all-answers');
+        if (btn) {
+          btn.textContent = this.showAllBookAnswers ? 'Hide Brief Answers' : 'Show Brief Answers';
+        }
+        this.renderBook();
+      },
+
+      renderBook() {
+        const listEl = document.getElementById('book-list');
+        const badgeEl = document.getElementById('book-count-badge');
+        const searchInput = document.getElementById('book-search');
+        if (!listEl) return;
+
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+        let sourceList = [];
+        if (this.customActiveDeck && Array.isArray(this.customActiveDeck.questions)) {
+          sourceList = this.customActiveDeck.questions;
+        } else {
+          sourceList = QUIZIFY_BANK.questions.filter(q => {
+            const matchSubj = this.selectedSubject === 'All' || q.subject === this.selectedSubject;
+            const matchDiff = this.selectedDifficulty === 'All' || q.difficulty === this.selectedDifficulty;
+            return matchSubj && matchDiff;
+          });
+        }
+
+        if (query) {
+          sourceList = sourceList.filter(q => {
+            const inQ = (q.question || '').toLowerCase().includes(query);
+            const inSubj = (q.subject || '').toLowerCase().includes(query);
+            const inDiff = (q.difficulty || '').toLowerCase().includes(query);
+            const inExp = (q.explanation || '').toLowerCase().includes(query);
+            const inOpts = (q.options || []).some(o => String(o).toLowerCase().includes(query));
+            return inQ || inSubj || inDiff || inExp || inOpts;
+          });
+        }
+
+        if (badgeEl) {
+          badgeEl.textContent = `${sourceList.length} Shown`;
+        }
+
+        if (!sourceList.length) {
+          listEl.innerHTML = `
+            <div class="app-shell-panel rounded-2xl border border-zinc-800 p-8 text-center space-y-2">
+              <p class="text-base font-extrabold text-red-400">No matching book entries found.</p>
+              <p class="text-xs text-zinc-400">Try clearing your search term or changing Subject / Difficulty filters.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const letters = ['A', 'B', 'C', 'D'];
+        listEl.innerHTML = sourceList.map((q, i) => {
+          const ansLetter = letters[q.correctIndex] || (q.correctIndex + 1);
+          const ansText = (q.options && q.options[q.correctIndex]) ? q.options[q.correctIndex] : '';
+          const optsHtml = (q.options || []).map((opt, idx) => {
+            const isAns = idx === q.correctIndex;
+            return `
+              <li class="px-3 py-2 rounded-xl border ${
+                isAns && this.showAllBookAnswers
+                  ? 'bg-emerald-950/35 border-emerald-600/60 text-emerald-200 font-bold'
+                  : 'bg-zinc-950/80 border-zinc-800/90 text-zinc-300'
+              } text-xs sm:text-sm flex items-center gap-2">
+                <span class="font-mono font-black text-red-400">${letters[idx] || idx + 1}.</span>
+                <span>${this.escapeHtml(opt)}</span>
+              </li>
+            `;
+          }).join('');
+
+          return `
+            <article class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-zinc-950 border border-zinc-800 font-mono text-xs font-bold text-red-400">#${i + 1}</span>
+                  <span class="px-2.5 py-0.5 rounded-md bg-red-950/80 border border-red-800/60 text-red-200 text-xs font-extrabold">${this.escapeHtml(q.subject || 'General')}</span>
+                  <span class="px-2.5 py-0.5 rounded-md bg-zinc-900 border border-zinc-700 text-zinc-300 text-xs font-bold">${this.escapeHtml(q.difficulty || 'Medium')}</span>
+                </div>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-white leading-snug">${this.escapeHtml(q.question)}</h3>
+              <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2">${optsHtml}</ul>
+              ${this.showAllBookAnswers ? `
+                <div class="rounded-xl bg-[#1f0a0d] border border-red-800/60 px-3.5 py-2.5 text-xs sm:text-sm text-rose-100">
+                  <span class="font-black text-red-400">Answer (${ansLetter}): ${this.escapeHtml(ansText)}</span>
+                  <span class="text-zinc-300"> — ${this.escapeHtml(q.explanation || '')}</span>
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('');
+      },
+
+      addDraftQuestion() {
+        const qInput = document.getElementById('draft-question');
+        const opts = [0, 1, 2, 3].map(i => (document.getElementById(`draft-opt-${i}`)?.value || '').trim());
+        const correctIndex = parseInt(document.getElementById('draft-correct')?.value || '0', 10);
+        const brief = (document.getElementById('draft-brief')?.value || '').trim();
+        const subject = document.getElementById('builder-subject')?.value || 'Science';
+        const difficulty = document.getElementById('builder-difficulty')?.value || 'Medium';
+
+        const questionText = (qInput?.value || '').trim();
+        if (!questionText) {
+          this.showToast('Please enter a question prompt.');
+          return;
+        }
+        if (opts.some(o => !o)) {
+          this.showToast('Please fill in all 4 options (A–D).');
+          return;
+        }
+
+        this.draftQuestions.push({
+          id: `custom-q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          subject,
+          difficulty,
+          question: questionText,
+          options: opts,
+          correctIndex,
+          explanation: brief || `Correct answer is ${opts[correctIndex]}.`
+        });
+
+        qInput.value = '';
+        [0, 1, 2, 3].forEach(i => {
+          const el = document.getElementById(`draft-opt-${i}`);
+          if (el) el.value = '';
+        });
+        const briefEl = document.getElementById('draft-brief');
+        if (briefEl) briefEl.value = '';
+
+        this.renderDraftQuestions();
+        this.showToast('Question added to your Quizify draft.');
+      },
+
+      removeDraftQuestion(idx) {
+        this.draftQuestions.splice(idx, 1);
+        this.renderDraftQuestions();
+      },
+
+      clearDraft() {
+        this.draftQuestions = [];
+        const titleEl = document.getElementById('quizify-title-input');
+        if (titleEl) titleEl.value = '';
+        this.renderDraftQuestions();
+        this.showToast('Draft cleared.');
+      },
+
+      renderDraftQuestions() {
+        const listEl = document.getElementById('draft-questions-list');
+        const labelEl = document.getElementById('draft-count-label');
+        if (labelEl) {
+          labelEl.textContent = `${this.draftQuestions.length} Question${this.draftQuestions.length === 1 ? '' : 's'} Added`;
+        }
+        if (!listEl) return;
+
+        if (this.draftQuestions.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-zinc-500">No staged questions yet. Add at least one MCQ above before saving.</p>`;
+          return;
+        }
+
+        const letters = ['A', 'B', 'C', 'D'];
+        listEl.innerHTML = this.draftQuestions.map((item, idx) => `
+          <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-3.5 flex items-start justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <p class="text-xs sm:text-sm font-bold text-white">${idx + 1}. ${this.escapeHtml(item.question)}</p>
+              <p class="text-xs text-emerald-400 font-semibold">
+                Answer: (${letters[item.correctIndex]}) ${this.escapeHtml(item.options[item.correctIndex])}
+              </p>
+            </div>
+            <button type="button" onclick="app.removeDraftQuestion(${idx})" class="px-2.5 py-1 rounded-lg bg-red-950/70 hover:bg-red-900 text-red-200 border border-red-800/70 text-xs font-bold shrink-0">
+              Remove
+            </button>
+          </div>
+        `).join('');
+      },
+
+      saveCustomQuizify(event) {
+        event.preventDefault();
+        const titleEl = document.getElementById('quizify-title-input');
+        const subjectEl = document.getElementById('builder-subject');
+        const diffEl = document.getElementById('builder-difficulty');
+        const title = (titleEl?.value || '').trim();
+
+        if (!title) {
+          this.showToast('Please enter a Quizify deck title.');
+          return;
+        }
+        if (this.draftQuestions.length === 0) {
+          this.showToast('Add at least one MCQ to your deck before saving.');
+          return;
+        }
+
+        const newDeck = {
+          id: `deck-${Date.now()}`,
+          title,
+          subject: subjectEl?.value || 'Science',
+          difficulty: diffEl?.value || 'Medium',
+          questions: [...this.draftQuestions]
+        };
+
+        this.customDecks.unshift(newDeck);
+        this.saveState();
+        this.draftQuestions = [];
+        titleEl.value = '';
+        this.renderDraftQuestions();
+        this.renderFrontSubjectSections();
+        this.renderStats();
+        this.launchCustomDeck(newDeck.id);
+      },
+
+      launchCustomDeck(deckId) {
+        const deck = this.customDecks.find(d => d.id === deckId);
+        if (!deck || !Array.isArray(deck.questions) || deck.questions.length === 0) {
+          this.showToast('Deck is empty or could not be found.');
+          return;
+        }
+        this.customActiveDeck = {
+          id: deck.id,
+          title: deck.title,
+          questions: [...deck.questions]
+        };
+        this.switchTab('quiz');
+        this.rebuildSession(false);
+        this.showToast(`Playing "${deck.title}" (${deck.questions.length} MCQs).`);
+      },
+
+      deleteCustomDeck(deckId) {
+        this.customDecks = this.customDecks.filter(d => d.id !== deckId);
+        if (this.customActiveDeck && this.customActiveDeck.id === deckId) {
+          this.customActiveDeck = null;
+        }
+        this.saveState();
+        this.renderFrontSubjectSections();
+        this.renderStats();
+        this.rebuildSession(false);
+        this.showToast('Custom deck deleted.');
+      },
+
+      promptResetStats() {
+        const box = document.getElementById('reset-stats-confirm-box');
+        const cb = document.getElementById('reset-include-custom-decks');
+        if (cb) cb.checked = false;
+        if (box) box.classList.remove('hidden');
+      },
+
+      cancelResetStats() {
+        const box = document.getElementById('reset-stats-confirm-box');
+        const cb = document.getElementById('reset-include-custom-decks');
+        if (cb) cb.checked = false;
+        if (box) box.classList.add('hidden');
+      },
+
+      confirmResetStats() {
+        const cb = document.getElementById('reset-include-custom-decks');
+        const wipeDecks = Boolean(cb && cb.checked);
+        this.resetAllProgress(wipeDecks);
+        this.cancelResetStats();
+      },
+
+      resetAllProgress(includeCustomDecks = false) {
+        this.progress = {
+          attempted: {},
+          currentStreak: 0,
+          bestStreak: 0
+        };
+        if (includeCustomDecks) {
+          this.customDecks = [];
+          if (this.customActiveDeck && this.customActiveDeck.id && this.customActiveDeck.id.startsWith('deck-')) {
+            this.customActiveDeck = null;
+          }
+        }
+        this.saveState();
+        this.updateAllHud();
+        this.renderFrontSubjectSections();
+        this.renderDraftQuestions();
+        this.renderStats();
+        if (this.activeTab === 'quiz') {
+          this.rebuildSession(false);
+        }
+        this.showToast(
+          includeCustomDecks
+            ? 'All Quizify stats, streaks, and saved custom decks reset.'
+            : 'All Quizify stats and streaks reset.'
+        );
+      },
+
+      renderStats() {
+        const attempts = Object.values(this.progress.attempted || {});
+        const totalAttempted = attempts.length;
+        const totalCorrect = attempts.filter(a => a.isCorrect).length;
+        const accuracy = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+        const missedCount = this.getMissedQuestions().length;
+
+        const accEl = document.getElementById('kpi-accuracy');
+        const attEl = document.getElementById('kpi-attempted');
+        const streakEl = document.getElementById('kpi-best-streak');
+        const missedEl = document.getElementById('kpi-missed');
+        const retryBtn = document.getElementById('btn-retry-missed');
+
+        if (accEl) accEl.textContent = `${accuracy}%`;
+        if (attEl) attEl.textContent = `${totalAttempted} / 250`;
+        if (streakEl) streakEl.textContent = String(this.progress.bestStreak || 0);
+        if (missedEl) missedEl.textContent = String(missedCount);
+        if (retryBtn) retryBtn.disabled = missedCount === 0;
+
+        const subjBars = document.getElementById('stats-subject-bars');
+        if (subjBars) {
+          subjBars.innerHTML = QUIZIFY_BANK.subjects.map(subj => {
+            const pool = QUIZIFY_BANK.questions.filter(q => q.subject === subj);
+            const done = pool.filter(q => Boolean(this.progress.attempted[q.id])).length;
+            const right = pool.filter(q => this.progress.attempted[q.id]?.isCorrect).length;
+            const pct = pool.length > 0 ? Math.round((done / pool.length) * 100) : 0;
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <span class="text-zinc-200">${this.escapeHtml(subj)}</span>
+                  <span class="font-mono text-zinc-400">${done}/${pool.length} done • <span class="text-emerald-400">${right} right</span></span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-zinc-950 overflow-hidden border border-zinc-800">
+                  <div class="h-full bg-red-600 transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const diffBars = document.getElementById('stats-difficulty-bars');
+        if (diffBars) {
+          diffBars.innerHTML = QUIZIFY_BANK.difficulties.map(diff => {
+            const pool = QUIZIFY_BANK.questions.filter(q => q.difficulty === diff);
+            const done = pool.filter(q => Boolean(this.progress.attempted[q.id])).length;
+            const right = pool.filter(q => this.progress.attempted[q.id]?.isCorrect).length;
+            const pct = done > 0 ? Math.round((right / done) * 100) : 0;
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <span class="text-zinc-200">${this.escapeHtml(diff)}</span>
+                  <span class="font-mono text-zinc-400">${right}/${done} right (${pct}% acc) • ${pool.length} total</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-zinc-950 overflow-hidden border border-zinc-800">
+                  <div class="h-full bg-rose-500 transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const decksContainer = document.getElementById('saved-custom-decks');
+        if (decksContainer) {
+          if (this.customDecks.length === 0) {
+            decksContainer.innerHTML = `<p class="text-xs text-zinc-500 col-span-full">No custom decks saved yet. Use the <span class="text-red-400 font-bold">Create</span> tab to build one.</p>`;
+          } else {
+            decksContainer.innerHTML = this.customDecks.map(deck => `
+              <div class="rounded-xl bg-zinc-950 border border-zinc-800 p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h4 class="text-sm font-extrabold text-white truncate">${this.escapeHtml(deck.title)}</h4>
+                  <p class="text-xs text-zinc-400 mt-0.5">
+                    ${this.escapeHtml(deck.subject)} • ${this.escapeHtml(deck.difficulty)} • <span class="font-mono text-red-300">${(deck.questions || []).length} MCQs</span>
+                  </p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="app.launchCustomDeck('${deck.id}')" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
+                    Play
+                  </button>
+                  <button type="button" onclick="app.deleteCustomDeck('${deck.id}')" class="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-red-950 text-zinc-400 hover:text-red-300 border border-zinc-800 text-xs font-bold transition">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      },
+
+      bindKeyboard() {
+        document.addEventListener('keydown', (e) => {
+          if (this.activeTab !== 'quiz') return;
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
+
+          const key = e.key.toUpperCase();
+          if (key === 'H') {
+            e.preventDefault();
+            this.showAnswerNow();
+            return;
+          }
+          if (key === 'ARROWLEFT') {
+            e.preventDefault();
+            this.prevQuestion();
+            return;
+          }
+          if (key === 'ARROWRIGHT' || key === 'ENTER' || key === ' ') {
+            e.preventDefault();
+            this.nextQuestion();
+            return;
+          }
+          const map = { '1': 0, 'A': 0, '2': 1, 'B': 1, '3': 2, 'C': 2, '4': 3, 'D': 3 };
+          if (key in map) {
+            e.preventDefault();
+            this.selectAnswer(map[key]);
+          }
+        });
+      },
+
+      escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => app.init());
+  </script>
+</body>
+</html>
