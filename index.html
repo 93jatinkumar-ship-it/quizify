@@ -128,13 +128,6 @@
 
       <!-- Desktop Tab Switcher + Install App Button -->
       <div class="flex items-center gap-2">
-        <label>
-          <span class="sr-only">App theme</span>
-          <select id="theme-select" aria-label="App theme" title="Choose app theme" onchange="app.setTheme(this.value)" class="w-[5.5rem] px-2 py-2 rounded-xl bg-zinc-950 text-xs font-bold text-zinc-200 border border-zinc-800 focus:border-red-500 focus:outline-none">
-            <option value="classic">Red</option>
-            <option value="rainbow">Rainbow</option>
-          </select>
-        </label>
         <button type="button" id="btn-install-pwa" onclick="app.installPwa()" class="hidden px-3 py-2 rounded-xl bg-red-950/90 hover:bg-red-900 text-red-200 border border-red-600/70 text-xs font-extrabold transition">
           Install App
         </button>
@@ -154,6 +147,9 @@
           </button>
           <button type="button" id="desk-tab-stats" onclick="app.switchTab('stats')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
             Stats
+          </button>
+          <button type="button" id="desk-tab-settings" onclick="app.switchTab('settings')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
+            Settings
           </button>
         </nav>
       </div>
@@ -431,8 +427,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <label>
             <span class="sr-only">Filter books by class</span>
-            <select id="ncert-class-filter" onchange="app.renderNcertBooks()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none">
+            <select id="ncert-class-filter" onchange="app.setPreferredNcertClass(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none">
               <option value="ALL">All Classes</option>
+              <option value="Class 5">Class 5</option>
+              <option value="Class 6">Class 6</option>
+              <option value="Class 7">Class 7</option>
+              <option value="Class 8">Class 8</option>
+              <option value="Class 9">Class 9</option>
               <option value="Class 10">Class 10</option>
               <option value="Class 11">Class 11</option>
               <option value="Class 12">Class 12</option>
@@ -678,11 +679,56 @@
       </div>
     </section>
 
+    <!-- ==================== APP SETTINGS ==================== -->
+    <section id="tab-settings" class="hidden space-y-5">
+      <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5 sm:p-7 space-y-5">
+        <div class="border-b border-zinc-800 pb-4">
+          <h2 class="text-xl sm:text-2xl font-black text-white">Settings</h2>
+          <p class="text-sm text-zinc-400 mt-1">Customize how Quizify looks on this device.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Appearance</h3>
+            <p class="text-xs text-zinc-400 mt-1">Choose the app color theme. Your choice is saved in this browser.</p>
+          </div>
+          <label class="flex items-center gap-3">
+            <span class="text-xs font-bold text-zinc-300">Theme</span>
+            <select id="theme-select" aria-label="App theme" onchange="app.setTheme(this.value)" class="min-w-32 px-3 py-2.5 rounded-xl bg-zinc-950 text-sm font-bold text-zinc-200 border border-zinc-800 focus:border-red-500 focus:outline-none">
+              <option value="classic">Classic Red</option>
+              <option value="rainbow">Rainbow</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="border-t border-zinc-800 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">NCERT Book Corner</h3>
+            <p class="text-xs text-zinc-400 mt-1">Choose your default class. You can change it anytime in the book corner.</p>
+          </div>
+          <label class="flex items-center gap-3">
+            <span class="text-xs font-bold text-zinc-300">Default class</span>
+            <select id="ncert-default-class-select" aria-label="Default class for NCERT Book Corner" onchange="app.setPreferredNcertClass(this.value)" class="min-w-32 px-3 py-2.5 rounded-xl bg-zinc-950 text-sm font-bold text-zinc-200 border border-zinc-800 focus:border-red-500 focus:outline-none">
+              <option value="ALL">All Classes</option>
+              <option value="Class 5">Class 5</option>
+              <option value="Class 6">Class 6</option>
+              <option value="Class 7">Class 7</option>
+              <option value="Class 8">Class 8</option>
+              <option value="Class 9">Class 9</option>
+              <option value="Class 10">Class 10</option>
+              <option value="Class 11">Class 11</option>
+              <option value="Class 12">Class 12</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Mobile-First Bottom Navigation Bar -->
   <nav aria-label="Mobile Bottom Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0b0e]/95 backdrop-blur border-t-2 border-red-700/80 pb-[env(safe-area-inset-bottom)]">
-    <div class="grid grid-cols-5 h-16">
+    <div class="grid grid-cols-6 h-16">
       <button type="button" id="mob-tab-quiz" onclick="app.switchTab('quiz')" class="flex flex-col items-center justify-center gap-1 text-xs font-extrabold text-red-400 bg-red-950/30 transition">
         <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-red-600 text-white">Q</span>
         <span>Quiz</span>
@@ -702,6 +748,10 @@
       <button type="button" id="mob-tab-stats" onclick="app.switchTab('stats')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
         <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">S</span>
         <span>Stats</span>
+      </button>
+      <button type="button" id="mob-tab-settings" onclick="app.switchTab('settings')" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-zinc-400 hover:text-white transition">
+        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">S</span>
+        <span>Settings</span>
       </button>
     </div>
   </nav>
@@ -1207,6 +1257,7 @@
     const STORAGE_KEY = 'quizify_mobile_app_state_v1';
     const NCERT_STORAGE_KEY = 'quizify_ncert_books_v1';
     const NCERT_PORTAL_URL = 'https://ncert.nic.in/textbook.php';
+    const NCERT_CLASSES = ['ALL', ...Array.from({ length: 8 }, (_, index) => `Class ${index + 5}`)];
     const DEFAULT_NCERT_BOOKS = [
       { id: 1, cls: 'Class 11', subject: 'Physics', title: 'Physics Part I', info: 'Units, Kinematics, Laws of Motion, Gravitation', url: NCERT_PORTAL_URL },
       { id: 2, cls: 'Class 11', subject: 'Physics', title: 'Physics Part II', info: 'Mechanical Properties, Thermodynamics, Oscillations, Waves', url: NCERT_PORTAL_URL },
@@ -1219,7 +1270,11 @@
       { id: 9, cls: 'Class 12', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Solutions, Electrochemistry, Chemical Kinetics', url: NCERT_PORTAL_URL },
       { id: 10, cls: 'Class 12', subject: 'Chemistry', title: 'Chemistry Part II', info: 'Coordination Compounds, Organic Chemistry, Biomolecules', url: NCERT_PORTAL_URL },
       { id: 11, cls: 'Class 12', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Relations, Calculus, Vectors, Probability', url: NCERT_PORTAL_URL },
-      { id: 12, cls: 'Class 12', subject: 'English', title: 'Flamingo & Vistas', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL }
+      { id: 12, cls: 'Class 12', subject: 'English', title: 'Flamingo & Vistas', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL },
+      ...Array.from({ length: 5 }, (_, index) => {
+        const cls = `Class ${index + 5}`;
+        return { id: index + 13, cls, subject: 'General', title: 'NCERT Textbooks', info: `Browse official ${cls} textbooks and subject-wise PDFs.`, url: NCERT_PORTAL_URL };
+      })
     ];
 
     const app = {
@@ -1243,11 +1298,13 @@
       toastTimer: null,
       ncertBooks: [],
       theme: 'classic',
+      preferredNcertClass: 'ALL',
 
       init() {
         this.loadState();
         this.applyTheme();
         this.loadNcertBooks();
+        this.syncNcertClassPreference();
         this.bindNcertBookEvents();
         this.registerPwaSupport();
         this.renderRandomSectionCounts();
@@ -1424,10 +1481,9 @@
       },
 
       resetNcertFilters() {
-        document.getElementById('ncert-class-filter').value = 'ALL';
         document.getElementById('ncert-subject-filter').value = 'ALL';
         document.getElementById('ncert-search').value = '';
-        this.renderNcertBooks();
+        this.setPreferredNcertClass('ALL');
       },
 
       renderRandomSectionCounts() {
@@ -1627,6 +1683,9 @@
             if (parsed.theme === 'rainbow' || parsed.theme === 'classic') {
               this.theme = parsed.theme;
             }
+            if (NCERT_CLASSES.includes(parsed.preferredNcertClass)) {
+              this.preferredNcertClass = parsed.preferredNcertClass;
+            }
           }
         } catch (err) {
           console.error('Quizify localStorage load error:', err);
@@ -1638,7 +1697,8 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             progress: this.progress,
             customDecks: this.customDecks,
-            theme: this.theme
+            theme: this.theme,
+            preferredNcertClass: this.preferredNcertClass
           }));
         } catch (err) {
           this.showToast('Storage limit reached; progress stays in memory.');
@@ -1659,6 +1719,21 @@
         this.applyTheme();
         this.saveState();
         this.showToast(theme === 'rainbow' ? 'Rainbow theme enabled.' : 'Classic red theme enabled.');
+      },
+
+      syncNcertClassPreference() {
+        const cornerFilter = document.getElementById('ncert-class-filter');
+        const settingsSelect = document.getElementById('ncert-default-class-select');
+        if (cornerFilter) cornerFilter.value = this.preferredNcertClass;
+        if (settingsSelect) settingsSelect.value = this.preferredNcertClass;
+      },
+
+      setPreferredNcertClass(classValue) {
+        if (!NCERT_CLASSES.includes(classValue)) return;
+        this.preferredNcertClass = classValue;
+        this.syncNcertClassPreference();
+        this.saveState();
+        this.renderNcertBooks();
       },
 
       registerPwaSupport() {
@@ -1707,7 +1782,7 @@
         this.activeTab = tabName;
         this.stopTimer();
 
-        const tabs = ['quiz', 'book', 'ncert', 'create', 'stats'];
+        const tabs = ['quiz', 'book', 'ncert', 'create', 'stats', 'settings'];
         tabs.forEach(t => {
           const section = document.getElementById(`tab-${t}`);
           const deskBtn = document.getElementById(`desk-tab-${t}`);
