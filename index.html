@@ -106,6 +106,86 @@
     body[data-theme="rainbow"] [class~="text-red-200"] {
       color: #67e8f9;
     }
+
+    body[data-theme="galaxy"] {
+      background-color: #060713;
+      background-image:
+        radial-gradient(1px 1px at 8% 17%, #fff 70%, transparent 100%),
+        radial-gradient(1px 1px at 24% 72%, #c4b5fd 70%, transparent 100%),
+        radial-gradient(1px 1px at 43% 31%, #fff 70%, transparent 100%),
+        radial-gradient(1px 1px at 66% 82%, #bae6fd 70%, transparent 100%),
+        radial-gradient(1px 1px at 81% 22%, #fff 70%, transparent 100%),
+        radial-gradient(1px 1px at 93% 58%, #ddd6fe 70%, transparent 100%),
+        radial-gradient(ellipse at 50% 15%, rgba(91, 33, 182, 0.18), transparent 58%);
+      background-attachment: fixed;
+      background-size: 100% 100%;
+    }
+
+    body[data-theme="galaxy"] header {
+      background-color: rgba(8, 10, 26, 0.95);
+    }
+
+    body[data-theme="galaxy"] header::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #7c3aed, #38bdf8, #c084fc);
+    }
+
+    body[data-theme="galaxy"] .app-shell-panel {
+      background: linear-gradient(145deg, rgba(28, 26, 54, 0.96), rgba(11, 14, 30, 0.97) 68%);
+      border-color: #312e55;
+    }
+
+    body[data-theme="galaxy"] .crimson-surface {
+      background: linear-gradient(145deg, #17132d, #0b0e1e 68%);
+    }
+
+    body[data-theme="galaxy"] [class~="bg-red-600"],
+    body[data-theme="galaxy"] [class~="bg-red-500"],
+    body[data-theme="galaxy"] [class~="bg-rose-500"],
+    body[data-theme="galaxy"] [class~="hover:bg-red-500"]:hover {
+      background-color: #5b21b6;
+      background-image: linear-gradient(110deg, #6d28d9, #2563eb, #0891b2);
+      background-size: 200% 100%;
+    }
+
+    body[data-theme="galaxy"] [class~="bg-red-950"],
+    body[data-theme="galaxy"] [class~="bg-red-950/60"],
+    body[data-theme="galaxy"] [class~="bg-red-950/80"] {
+      background-color: #211b3c;
+    }
+
+    body[data-theme="galaxy"] [class~="border-red-500"],
+    body[data-theme="galaxy"] [class~="border-red-600"],
+    body[data-theme="galaxy"] [class~="border-red-700/60"],
+    body[data-theme="galaxy"] [class~="border-red-700/80"] {
+      border-color: #7c6db1;
+    }
+
+    body[data-theme="galaxy"] [class~="text-red-500"],
+    body[data-theme="galaxy"] [class~="text-red-400"] {
+      color: #c4b5fd;
+    }
+
+    body[data-theme="galaxy"] [class~="text-red-300"] {
+      color: #ddd6fe;
+    }
+
+    body[data-theme="galaxy"] [class~="text-red-200"] {
+      color: #bae6fd;
+    }
+
+    body[data-theme="galaxy"] header .bg-gradient-to-br {
+      background-image: linear-gradient(to bottom right, #38bdf8, #5b21b6);
+    }
+
+    body[data-theme="galaxy"]::-webkit-scrollbar-thumb {
+      background: #5b21b6;
+    }
   </style>
 </head>
 <body data-theme="classic" class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100 antialiased selection:bg-red-600 selection:text-white">
@@ -697,6 +777,7 @@
             <select id="theme-select" aria-label="App theme" onchange="app.setTheme(this.value)" class="min-w-32 px-3 py-2.5 rounded-xl bg-zinc-950 text-sm font-bold text-zinc-200 border border-zinc-800 focus:border-red-500 focus:outline-none">
               <option value="classic">Classic Red</option>
               <option value="rainbow">Rainbow</option>
+              <option value="galaxy">Milky Way</option>
             </select>
           </label>
         </div>
@@ -1680,7 +1761,7 @@
             if (Array.isArray(parsed.customDecks)) {
               this.customDecks = parsed.customDecks;
             }
-            if (parsed.theme === 'rainbow' || parsed.theme === 'classic') {
+            if (parsed.theme === 'rainbow' || parsed.theme === 'galaxy' || parsed.theme === 'classic') {
               this.theme = parsed.theme;
             }
             if (NCERT_CLASSES.includes(parsed.preferredNcertClass)) {
@@ -1710,15 +1791,18 @@
         const themeSelect = document.getElementById('theme-select');
         if (themeSelect) themeSelect.value = this.theme;
         const themeColor = document.querySelector('meta[name="theme-color"]');
-        if (themeColor) themeColor.content = this.theme === 'rainbow' ? '#7c3aed' : '#dc2626';
+        if (themeColor) {
+          themeColor.content = this.theme === 'rainbow' ? '#7c3aed' : this.theme === 'galaxy' ? '#1e1b4b' : '#dc2626';
+        }
       },
 
       setTheme(theme) {
-        if (theme !== 'classic' && theme !== 'rainbow') return;
+        if (theme !== 'classic' && theme !== 'rainbow' && theme !== 'galaxy') return;
         this.theme = theme;
         this.applyTheme();
         this.saveState();
-        this.showToast(theme === 'rainbow' ? 'Rainbow theme enabled.' : 'Classic red theme enabled.');
+        const label = theme === 'galaxy' ? 'Milky Way' : theme === 'rainbow' ? 'Rainbow' : 'Classic red';
+        this.showToast(`${label} theme enabled.`);
       },
 
       syncNcertClassPreference() {
