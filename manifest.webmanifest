@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Quizify MCQ App & Study Book",
+  "name": "Quizify MCQ App & NCERT Book Corner",
   "short_name": "Quizify",
-  "description": "Practice science, maths, English grammar, reasoning, and general knowledge with Quizify.",
+  "description": "Practice MCQs, browse NCERT textbooks, and save book or PDF links with Quizify.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

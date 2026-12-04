@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Quizify" />
-  <title>Quizify — Mobile-First MCQ App &amp; Study Book</title>
+  <title>Quizify — MCQ App &amp; NCERT Book Corner</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -93,6 +93,9 @@
           </button>
           <button type="button" id="desk-tab-book" onclick="app.switchTab('book')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
             Book
+          </button>
+          <button type="button" id="desk-tab-ncert" onclick="app.switchTab('ncert')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
+            NCERT
           </button>
           <button type="button" id="desk-tab-create" onclick="app.switchTab('create')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
             Create
@@ -355,7 +358,81 @@
       <div id="book-list" class="space-y-4"></div>
     </section>
 
-    <!-- ==================== TAB 3: CREATE ==================== -->
+    <!-- ==================== NCERT BOOK CORNER ==================== -->
+    <section id="tab-ncert" class="hidden space-y-5">
+      <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white">NCERT <span class="text-red-500">Book Corner</span></h2>
+            <p class="text-sm text-zinc-400 mt-1">Find textbooks by class or subject, and save your own book or PDF links.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
+              Official NCERT
+            </a>
+            <a href="https://epathshala.nic.in/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 border border-zinc-800 text-xs font-bold transition">
+              ePathshala
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <label>
+            <span class="sr-only">Filter books by class</span>
+            <select id="ncert-class-filter" onchange="app.renderNcertBooks()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none">
+              <option value="ALL">All Classes</option>
+              <option value="Class 10">Class 10</option>
+              <option value="Class 11">Class 11</option>
+              <option value="Class 12">Class 12</option>
+            </select>
+          </label>
+          <label>
+            <span class="sr-only">Filter books by subject</span>
+            <select id="ncert-subject-filter" onchange="app.renderNcertBooks()" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none">
+              <option value="ALL">All Subjects</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Mathematics">Mathematics</option>
+              <option value="English">English</option>
+              <option value="General">General</option>
+            </select>
+          </label>
+          <label>
+            <span class="sr-only">Search books and topics</span>
+            <input id="ncert-search" type="search" oninput="app.renderNcertBooks()" placeholder="Search books or topics..." class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none" />
+          </label>
+        </div>
+        <div id="ncert-book-count" class="text-xs text-zinc-500" aria-live="polite"></div>
+      </div>
+
+      <details class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5">
+        <summary class="cursor-pointer text-sm font-extrabold text-red-300">+ Add a custom book or PDF link</summary>
+        <form id="ncert-add-form" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <label>
+            <span class="sr-only">Class</span>
+            <input id="ncert-new-class" type="text" placeholder="Class (e.g., Class 11)" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none" />
+          </label>
+          <label>
+            <span class="sr-only">Subject</span>
+            <input id="ncert-new-subject" type="text" placeholder="Subject (e.g., Physics)" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none" />
+          </label>
+          <label>
+            <span class="sr-only">Book title</span>
+            <input id="ncert-new-title" type="text" required placeholder="Book title" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none" />
+          </label>
+          <label>
+            <span class="sr-only">PDF URL</span>
+            <input id="ncert-new-url" type="url" placeholder="PDF URL (optional)" class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-red-500 focus:outline-none" />
+          </label>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-sm font-extrabold transition">Save Book</button>
+        </form>
+        <p class="text-xs text-zinc-500 mt-3">Custom books are saved in this browser only.</p>
+      </details>
+
+      <div id="ncert-books-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB: CREATE ==================== -->
     <section id="tab-create" class="hidden space-y-6">
       <form id="create-quizify-form" onsubmit="app.saveCustomQuizify(event)" class="app-shell-panel rounded-2xl border border-zinc-800 p-5 sm:p-7 space-y-6 shadow-xl">
         <div class="border-b border-zinc-800 pb-4 flex flex-wrap items-center justify-between gap-2">
@@ -553,7 +630,7 @@
 
   <!-- Mobile-First Bottom Navigation Bar -->
   <nav aria-label="Mobile Bottom Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0b0e]/95 backdrop-blur border-t-2 border-red-700/80 pb-[env(safe-area-inset-bottom)]">
-    <div class="grid grid-cols-4 h-16">
+    <div class="grid grid-cols-5 h-16">
       <button type="button" id="mob-tab-quiz" onclick="app.switchTab('quiz')" class="flex flex-col items-center justify-center gap-1 text-xs font-extrabold text-red-400 bg-red-950/30 transition">
         <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-red-600 text-white">Q</span>
         <span>Quiz</span>
@@ -561,6 +638,10 @@
       <button type="button" id="mob-tab-book" onclick="app.switchTab('book')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
         <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">B</span>
         <span>Book</span>
+      </button>
+      <button type="button" id="mob-tab-ncert" onclick="app.switchTab('ncert')" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-zinc-400 hover:text-white transition">
+        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">N</span>
+        <span>NCERT</span>
       </button>
       <button type="button" id="mob-tab-create" onclick="app.switchTab('create')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
         <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">+</span>
@@ -574,7 +655,7 @@
   </nav>
 
   <footer class="hidden md:block border-t border-zinc-900 bg-[#0c0c0f] py-5 text-center text-xs text-zinc-500">
-    <p><span class="text-red-500 font-bold">Quizify</span> Mobile-First MCQ App &amp; Study Book • 250 Core MCQs + 1,025 Random Quiz MCQs</p>
+    <p><span class="text-red-500 font-bold">Quizify</span> MCQ App &amp; NCERT Book Corner • 250 Core MCQs + 1,025 Random Quiz MCQs</p>
   </footer>
 
   <script>
@@ -1072,6 +1153,22 @@
     })();
 
     const STORAGE_KEY = 'quizify_mobile_app_state_v1';
+    const NCERT_STORAGE_KEY = 'quizify_ncert_books_v1';
+    const NCERT_PORTAL_URL = 'https://ncert.nic.in/textbook.php';
+    const DEFAULT_NCERT_BOOKS = [
+      { id: 1, cls: 'Class 11', subject: 'Physics', title: 'Physics Part I', info: 'Units, Kinematics, Laws of Motion, Gravitation', url: NCERT_PORTAL_URL },
+      { id: 2, cls: 'Class 11', subject: 'Physics', title: 'Physics Part II', info: 'Mechanical Properties, Thermodynamics, Oscillations, Waves', url: NCERT_PORTAL_URL },
+      { id: 3, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Structure of Atom, Bonding, Thermodynamics, Equilibrium', url: NCERT_PORTAL_URL },
+      { id: 4, cls: 'Class 11', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Sets, Trigonometry, Calculus, Probability', url: NCERT_PORTAL_URL },
+      { id: 5, cls: 'Class 11', subject: 'English', title: 'Hornbill & Snapshots', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL },
+      { id: 6, cls: 'Class 10', subject: 'Mathematics', title: 'Mathematics', info: 'Polynomials, Quadratics, Triangles, Trigonometry', url: NCERT_PORTAL_URL },
+      { id: 7, cls: 'Class 12', subject: 'Physics', title: 'Physics Part I', info: 'Electric Charges, Current Electricity, Magnetism', url: NCERT_PORTAL_URL },
+      { id: 8, cls: 'Class 12', subject: 'Physics', title: 'Physics Part II', info: 'Optics, Dual Nature, Atoms, Nuclei, Semiconductors', url: NCERT_PORTAL_URL },
+      { id: 9, cls: 'Class 12', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Solutions, Electrochemistry, Chemical Kinetics', url: NCERT_PORTAL_URL },
+      { id: 10, cls: 'Class 12', subject: 'Chemistry', title: 'Chemistry Part II', info: 'Coordination Compounds, Organic Chemistry, Biomolecules', url: NCERT_PORTAL_URL },
+      { id: 11, cls: 'Class 12', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Relations, Calculus, Vectors, Probability', url: NCERT_PORTAL_URL },
+      { id: 12, cls: 'Class 12', subject: 'English', title: 'Flamingo & Vistas', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL }
+    ];
 
     const app = {
       activeTab: 'quiz',
@@ -1092,9 +1189,12 @@
       secondsLeft: 0,
       deferredPrompt: null,
       toastTimer: null,
+      ncertBooks: [],
 
       init() {
         this.loadState();
+        this.loadNcertBooks();
+        this.bindNcertBookEvents();
         this.registerPwaSupport();
         this.renderRandomSectionCounts();
         this.renderSubjectTabs();
@@ -1105,6 +1205,175 @@
         this.renderFrontSubjectSections();
         this.renderDraftQuestions();
         this.renderStats();
+        this.renderNcertBooks();
+      },
+
+      loadNcertBooks() {
+        try {
+          const saved = localStorage.getItem(NCERT_STORAGE_KEY);
+          if (!saved) {
+            this.ncertBooks = DEFAULT_NCERT_BOOKS.map(book => ({ ...book }));
+            return;
+          }
+          const parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) throw new TypeError('Saved NCERT books must be a list.');
+          this.ncertBooks = parsed.filter(book =>
+            book && Number.isFinite(Number(book.id)) &&
+            ['cls', 'subject', 'title', 'info', 'url'].every(key => typeof book[key] === 'string')
+          );
+        } catch (err) {
+          console.error('Quizify NCERT book storage load error:', err);
+          this.ncertBooks = DEFAULT_NCERT_BOOKS.map(book => ({ ...book }));
+        }
+      },
+
+      saveNcertBooks(books) {
+        try {
+          localStorage.setItem(NCERT_STORAGE_KEY, JSON.stringify(books));
+          return true;
+        } catch (err) {
+          console.error('Quizify NCERT book storage save error:', err);
+          this.showToast('Could not save your NCERT book. Check browser storage and try again.');
+          return false;
+        }
+      },
+
+      safeNcertBookUrl(value) {
+        const trimmed = String(value || '').trim();
+        if (/^file:\/\/\//i.test(trimmed)) return trimmed;
+        try {
+          const url = new URL(trimmed);
+          if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+        } catch (err) {
+          return '';
+        }
+        return '';
+      },
+
+      bindNcertBookEvents() {
+        const form = document.getElementById('ncert-add-form');
+        const grid = document.getElementById('ncert-books-grid');
+        if (!form || !grid) return;
+
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const title = document.getElementById('ncert-new-title').value.trim();
+          const enteredUrl = document.getElementById('ncert-new-url').value.trim();
+          const url = enteredUrl ? this.safeNcertBookUrl(enteredUrl) : NCERT_PORTAL_URL;
+
+          if (!title) {
+            this.showToast('Enter a book title before saving.');
+            return;
+          }
+          if (!url) {
+            this.showToast('Enter a valid HTTP(S) URL or local file:/// link.');
+            return;
+          }
+
+          const book = {
+            id: Math.max(Date.now(), ...this.ncertBooks.map(item => Number(item.id) + 1)),
+            cls: document.getElementById('ncert-new-class').value.trim() || 'Class 11',
+            subject: document.getElementById('ncert-new-subject').value.trim() || 'General',
+            title,
+            info: 'Custom added textbook entry',
+            url
+          };
+          const updatedBooks = [book, ...this.ncertBooks];
+          if (!this.saveNcertBooks(updatedBooks)) return;
+
+          this.ncertBooks = updatedBooks;
+          form.reset();
+          this.renderNcertBooks();
+          this.showToast('Book saved in this browser.');
+        });
+
+        grid.addEventListener('click', (event) => {
+          const button = event.target.closest('button[data-ncert-action]');
+          if (!button) return;
+          const id = Number(button.dataset.id);
+          const book = this.ncertBooks.find(item => Number(item.id) === id);
+          if (!book) return;
+
+          if (button.dataset.ncertAction === 'edit') {
+            const nextUrl = prompt('Enter an HTTP(S) PDF URL or local file:/// link:', book.url);
+            if (nextUrl === null || !nextUrl.trim()) return;
+            const url = this.safeNcertBookUrl(nextUrl);
+            if (!url) {
+              this.showToast('Enter a valid HTTP(S) URL or local file:/// link.');
+              return;
+            }
+            const updatedBooks = this.ncertBooks.map(item =>
+              Number(item.id) === id ? { ...item, url } : item
+            );
+            if (this.saveNcertBooks(updatedBooks)) {
+              this.ncertBooks = updatedBooks;
+              this.renderNcertBooks();
+            }
+          } else if (button.dataset.ncertAction === 'delete') {
+            if (!confirm(`Remove "${book.title}" from your NCERT Book Corner?`)) return;
+            const updatedBooks = this.ncertBooks.filter(item => Number(item.id) !== id);
+            if (this.saveNcertBooks(updatedBooks)) {
+              this.ncertBooks = updatedBooks;
+              this.renderNcertBooks();
+            }
+          }
+        });
+      },
+
+      renderNcertBooks() {
+        const grid = document.getElementById('ncert-books-grid');
+        if (!grid) return;
+        const classValue = document.getElementById('ncert-class-filter')?.value || 'ALL';
+        const subjectValue = document.getElementById('ncert-subject-filter')?.value || 'ALL';
+        const query = (document.getElementById('ncert-search')?.value || '').trim().toLowerCase();
+        const filtered = this.ncertBooks.filter(book => {
+          const matchClass = classValue === 'ALL' || book.cls.toLowerCase() === classValue.toLowerCase();
+          const matchSubject = subjectValue === 'ALL' || book.subject.toLowerCase() === subjectValue.toLowerCase();
+          const matchQuery = !query || [book.title, book.subject, book.info, book.cls]
+            .some(value => value.toLowerCase().includes(query));
+          return matchClass && matchSubject && matchQuery;
+        });
+        const count = document.getElementById('ncert-book-count');
+        if (count) count.textContent = `${filtered.length} ${filtered.length === 1 ? 'book' : 'books'} shown`;
+
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="col-span-full app-shell-panel rounded-2xl border border-dashed border-zinc-700 p-8 text-center space-y-3">
+              <p class="text-sm text-zinc-400">No matching books found. Add a custom book or reset your filters.</p>
+              <button type="button" onclick="app.resetNcertFilters()" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-xs font-bold transition">
+                Reset filters
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(book => `
+          <article class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-red-700/70 transition">
+            <div>
+              <div class="flex flex-wrap gap-2 mb-2">
+                <span class="px-2.5 py-1 rounded-full bg-red-950/60 border border-red-800/60 text-red-200 text-[11px] font-bold">${this.escapeHtml(book.cls)}</span>
+                <span class="px-2.5 py-1 rounded-full bg-red-950/60 border border-red-800/60 text-red-200 text-[11px] font-bold">${this.escapeHtml(book.subject)}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-white">${this.escapeHtml(book.title)}</h3>
+              <p class="text-xs text-zinc-400 mt-1 leading-relaxed">${this.escapeHtml(book.info)}</p>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-3 border-t border-zinc-800/80">
+              <a href="${this.escapeHtml(this.safeNcertBookUrl(book.url) || NCERT_PORTAL_URL)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
+                Open PDF / Portal
+              </a>
+              <button type="button" data-ncert-action="edit" data-id="${Number(book.id)}" class="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 border border-zinc-800 text-xs font-bold transition">Edit Link</button>
+              <button type="button" data-ncert-action="delete" data-id="${Number(book.id)}" class="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-red-950 text-zinc-400 hover:text-red-300 border border-zinc-800 text-xs font-bold transition">Remove</button>
+            </div>
+          </article>
+        `).join('');
+      },
+
+      resetNcertFilters() {
+        document.getElementById('ncert-class-filter').value = 'ALL';
+        document.getElementById('ncert-subject-filter').value = 'ALL';
+        document.getElementById('ncert-search').value = '';
+        this.renderNcertBooks();
       },
 
       renderRandomSectionCounts() {
@@ -1364,7 +1633,7 @@
         this.activeTab = tabName;
         this.stopTimer();
 
-        const tabs = ['quiz', 'book', 'create', 'stats'];
+        const tabs = ['quiz', 'book', 'ncert', 'create', 'stats'];
         tabs.forEach(t => {
           const section = document.getElementById(`tab-${t}`);
           const deskBtn = document.getElementById(`desk-tab-${t}`);
@@ -1393,6 +1662,8 @@
           this.renderQuestion();
         } else if (tabName === 'book') {
           this.renderBook();
+        } else if (tabName === 'ncert') {
+          this.renderNcertBooks();
         } else if (tabName === 'create') {
           this.renderDraftQuestions();
         } else if (tabName === 'stats') {
