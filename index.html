@@ -61,9 +61,54 @@
     .option-card:hover:not(:disabled) {
       transform: translateY(-1px);
     }
+
+    body[data-theme="rainbow"] header::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #fb7185, #fbbf24, #4ade80, #22d3ee, #818cf8, #e879f9);
+    }
+
+    body[data-theme="rainbow"] [class~="bg-red-600"],
+    body[data-theme="rainbow"] [class~="bg-red-500"],
+    body[data-theme="rainbow"] [class~="bg-rose-500"],
+    body[data-theme="rainbow"] [class~="hover:bg-red-500"]:hover {
+      background-color: #7c3aed;
+      background-image: linear-gradient(105deg, #f43f5e, #f59e0b, #22c55e, #06b6d4, #6366f1, #d946ef);
+      background-size: 200% 100%;
+    }
+
+    body[data-theme="rainbow"] [class~="bg-red-950"],
+    body[data-theme="rainbow"] [class~="bg-red-950/60"],
+    body[data-theme="rainbow"] [class~="bg-red-950/80"] {
+      background-color: #21152f;
+    }
+
+    body[data-theme="rainbow"] [class~="border-red-500"],
+    body[data-theme="rainbow"] [class~="border-red-600"],
+    body[data-theme="rainbow"] [class~="border-red-700/60"],
+    body[data-theme="rainbow"] [class~="border-red-700/80"] {
+      border-color: #a855f7;
+    }
+
+    body[data-theme="rainbow"] [class~="text-red-500"],
+    body[data-theme="rainbow"] [class~="text-red-400"] {
+      color: #e879f9;
+    }
+
+    body[data-theme="rainbow"] [class~="text-red-300"] {
+      color: #f0abfc;
+    }
+
+    body[data-theme="rainbow"] [class~="text-red-200"] {
+      color: #67e8f9;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100 antialiased selection:bg-red-600 selection:text-white">
+<body data-theme="classic" class="min-h-screen flex flex-col bg-[#09090b] text-zinc-100 antialiased selection:bg-red-600 selection:text-white">
 
   <!-- Top Red & Black App Bar -->
   <header class="sticky top-0 z-40 bg-[#0c0c0f]/95 backdrop-blur border-b-2 border-red-700/80">
@@ -83,6 +128,13 @@
 
       <!-- Desktop Tab Switcher + Install App Button -->
       <div class="flex items-center gap-2">
+        <label>
+          <span class="sr-only">App theme</span>
+          <select id="theme-select" aria-label="App theme" title="Choose app theme" onchange="app.setTheme(this.value)" class="w-[5.5rem] px-2 py-2 rounded-xl bg-zinc-950 text-xs font-bold text-zinc-200 border border-zinc-800 focus:border-red-500 focus:outline-none">
+            <option value="classic">Red</option>
+            <option value="rainbow">Rainbow</option>
+          </select>
+        </label>
         <button type="button" id="btn-install-pwa" onclick="app.installPwa()" class="hidden px-3 py-2 rounded-xl bg-red-950/90 hover:bg-red-900 text-red-200 border border-red-600/70 text-xs font-extrabold transition">
           Install App
         </button>
@@ -122,7 +174,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white">
-              Quizify Red &amp; Black MCQ App
+              Quizify Mobile-First MCQ App
             </h1>
             <span id="active-custom-banner" class="hidden px-2.5 py-0.5 rounded-md bg-red-600/25 border border-red-500 text-rose-200 text-[11px] font-extrabold">
               Custom Deck Active
@@ -1190,9 +1242,11 @@
       deferredPrompt: null,
       toastTimer: null,
       ncertBooks: [],
+      theme: 'classic',
 
       init() {
         this.loadState();
+        this.applyTheme();
         this.loadNcertBooks();
         this.bindNcertBookEvents();
         this.registerPwaSupport();
@@ -1570,6 +1624,9 @@
             if (Array.isArray(parsed.customDecks)) {
               this.customDecks = parsed.customDecks;
             }
+            if (parsed.theme === 'rainbow' || parsed.theme === 'classic') {
+              this.theme = parsed.theme;
+            }
           }
         } catch (err) {
           console.error('Quizify localStorage load error:', err);
@@ -1580,11 +1637,28 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             progress: this.progress,
-            customDecks: this.customDecks
+            customDecks: this.customDecks,
+            theme: this.theme
           }));
         } catch (err) {
           this.showToast('Storage limit reached; progress stays in memory.');
         }
+      },
+
+      applyTheme() {
+        document.body.dataset.theme = this.theme;
+        const themeSelect = document.getElementById('theme-select');
+        if (themeSelect) themeSelect.value = this.theme;
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) themeColor.content = this.theme === 'rainbow' ? '#7c3aed' : '#dc2626';
+      },
+
+      setTheme(theme) {
+        if (theme !== 'classic' && theme !== 'rainbow') return;
+        this.theme = theme;
+        this.applyTheme();
+        this.saveState();
+        this.showToast(theme === 'rainbow' ? 'Rainbow theme enabled.' : 'Classic red theme enabled.');
       },
 
       registerPwaSupport() {
