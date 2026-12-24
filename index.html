@@ -412,8 +412,8 @@
       <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <h2 class="text-xl sm:text-2xl font-black text-white">NCERT <span class="text-red-500">Book Corner</span></h2>
-            <p class="text-sm text-zinc-400 mt-1">Find textbooks by class or subject, and save your own book or PDF links.</p>
+            <h2 class="text-xl sm:text-2xl font-black text-white">NCERT <span class="text-red-500">eBook Corner</span></h2>
+            <p class="text-sm text-zinc-400 mt-1">Read official NCERT eBooks by class or subject, or save your own book and PDF links.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
@@ -1260,17 +1260,17 @@
     const NCERT_PORTAL_URL = 'https://ncert.nic.in/textbook.php';
     const NCERT_CLASSES = ['ALL', ...Array.from({ length: 8 }, (_, index) => `Class ${index + 5}`)];
     const DEFAULT_NCERT_BOOKS = [
-      { id: 1, cls: 'Class 11', subject: 'Physics', title: 'Physics Part I', info: 'Units, Kinematics, Laws of Motion, Gravitation', url: NCERT_PORTAL_URL },
-      { id: 2, cls: 'Class 11', subject: 'Physics', title: 'Physics Part II', info: 'Mechanical Properties, Thermodynamics, Oscillations, Waves', url: NCERT_PORTAL_URL },
-      { id: 3, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Structure of Atom, Bonding, Thermodynamics, Equilibrium', url: NCERT_PORTAL_URL },
-      { id: 4, cls: 'Class 11', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Sets, Trigonometry, Calculus, Probability', url: NCERT_PORTAL_URL },
+      { id: 1, cls: 'Class 11', subject: 'Physics', title: 'Physics Part I', info: 'Units, Kinematics, Laws of Motion, Gravitation', url: `${NCERT_PORTAL_URL}?keph1=0-7` },
+      { id: 2, cls: 'Class 11', subject: 'Physics', title: 'Physics Part II', info: 'Mechanical Properties, Thermodynamics, Oscillations, Waves', url: `${NCERT_PORTAL_URL}?keph2=0-7` },
+      { id: 3, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Structure of Atom, Bonding, Thermodynamics, Equilibrium', url: `${NCERT_PORTAL_URL}?kech1=0-6` },
+      { id: 4, cls: 'Class 11', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Sets, Trigonometry, Calculus, Probability', url: `${NCERT_PORTAL_URL}?kemh1=0-14` },
       { id: 5, cls: 'Class 11', subject: 'English', title: 'Hornbill & Snapshots', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL },
-      { id: 6, cls: 'Class 10', subject: 'Mathematics', title: 'Mathematics', info: 'Polynomials, Quadratics, Triangles, Trigonometry', url: NCERT_PORTAL_URL },
-      { id: 7, cls: 'Class 12', subject: 'Physics', title: 'Physics Part I', info: 'Electric Charges, Current Electricity, Magnetism', url: NCERT_PORTAL_URL },
-      { id: 8, cls: 'Class 12', subject: 'Physics', title: 'Physics Part II', info: 'Optics, Dual Nature, Atoms, Nuclei, Semiconductors', url: NCERT_PORTAL_URL },
-      { id: 9, cls: 'Class 12', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Solutions, Electrochemistry, Chemical Kinetics', url: NCERT_PORTAL_URL },
-      { id: 10, cls: 'Class 12', subject: 'Chemistry', title: 'Chemistry Part II', info: 'Coordination Compounds, Organic Chemistry, Biomolecules', url: NCERT_PORTAL_URL },
-      { id: 11, cls: 'Class 12', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Relations, Calculus, Vectors, Probability', url: NCERT_PORTAL_URL },
+      { id: 6, cls: 'Class 10', subject: 'Mathematics', title: 'Mathematics', info: 'Polynomials, Quadratics, Triangles, Trigonometry', url: `${NCERT_PORTAL_URL}?jemh1=0-14` },
+      { id: 7, cls: 'Class 12', subject: 'Physics', title: 'Physics Part I', info: 'Electric Charges, Current Electricity, Magnetism', url: `${NCERT_PORTAL_URL}?leph1=0-8` },
+      { id: 8, cls: 'Class 12', subject: 'Physics', title: 'Physics Part II', info: 'Optics, Dual Nature, Atoms, Nuclei, Semiconductors', url: `${NCERT_PORTAL_URL}?leph2=0-6` },
+      { id: 9, cls: 'Class 12', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Solutions, Electrochemistry, Chemical Kinetics', url: `${NCERT_PORTAL_URL}?lech1=0-5` },
+      { id: 10, cls: 'Class 12', subject: 'Chemistry', title: 'Chemistry Part II', info: 'Coordination Compounds, Organic Chemistry, Biomolecules', url: `${NCERT_PORTAL_URL}?lech2=0-5` },
+      { id: 11, cls: 'Class 12', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Relations, Calculus, Vectors, Probability', url: `${NCERT_PORTAL_URL}?lemh1=0-6` },
       { id: 12, cls: 'Class 12', subject: 'English', title: 'Flamingo & Vistas', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL },
       ...Array.from({ length: 5 }, (_, index) => {
         const cls = `Class ${index + 5}`;
@@ -1360,6 +1360,16 @@
           return '';
         }
         return '';
+      },
+
+      getNcertBookUrl(book) {
+        const savedUrl = this.safeNcertBookUrl(book.url);
+        if (savedUrl && savedUrl !== NCERT_PORTAL_URL) return savedUrl;
+
+        const defaultBook = DEFAULT_NCERT_BOOKS.find(item =>
+          item.id === Number(book.id) && item.cls === book.cls && item.subject === book.subject
+        );
+        return defaultBook ? defaultBook.url : savedUrl || NCERT_PORTAL_URL;
       },
 
       bindNcertBookEvents() {
@@ -1460,7 +1470,10 @@
           return;
         }
 
-        grid.innerHTML = filtered.map(book => `
+        grid.innerHTML = filtered.map(book => {
+          const bookUrl = this.getNcertBookUrl(book);
+          const buttonLabel = bookUrl === NCERT_PORTAL_URL ? 'Browse eBooks' : 'Read eBook';
+          return `
           <article class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-red-700/70 transition">
             <div>
               <div class="flex flex-wrap gap-2 mb-2">
@@ -1471,14 +1484,15 @@
               <p class="text-xs text-zinc-400 mt-1 leading-relaxed">${this.escapeHtml(book.info)}</p>
             </div>
             <div class="flex flex-wrap gap-2 pt-3 border-t border-zinc-800/80">
-              <a href="${this.escapeHtml(this.safeNcertBookUrl(book.url) || NCERT_PORTAL_URL)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
-                Open PDF / Portal
+              <a href="${this.escapeHtml(bookUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
+                ${buttonLabel}
               </a>
               <button type="button" data-ncert-action="edit" data-id="${Number(book.id)}" class="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 border border-zinc-800 text-xs font-bold transition">Edit Link</button>
               <button type="button" data-ncert-action="delete" data-id="${Number(book.id)}" class="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-red-950 text-zinc-400 hover:text-red-300 border border-zinc-800 text-xs font-bold transition">Remove</button>
             </div>
           </article>
-        `).join('');
+        `;
+        }).join('');
       },
 
       resetNcertFilters() {
