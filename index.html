@@ -1341,7 +1341,7 @@
       { id: 3, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Structure of Atom, Bonding, Thermodynamics, Equilibrium', url: `${NCERT_PORTAL_URL}?kech1=0-6` },
       { id: 1005, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapters 1-3', info: 'Select a chapter: Redox Reactions, Organic Chemistry, or Hydrocarbons', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-1.pdf', chapters: [
         { number: 1, title: 'Redox Reactions (Unit 7)', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-1.pdf', hasNotesOption: true },
-        { number: 2, title: 'Organic Chemistry - Some Basic Principles and Techniques', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-2.pdf', hasNotesOption: true },
+        { number: 2, title: 'Organic Chemistry - Some Basic Principles and Techniques', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-2.pdf', notesUrl: './chemistry-part-2-chapter-2-notes.pdf', hasNotesOption: true },
         { number: 3, title: 'Hydrocarbons (Unit 9)', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-3.pdf', hasNotesOption: true }
       ] },
       { id: 4, cls: 'Class 11', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Sets, Trigonometry, Calculus, Probability', url: `${NCERT_PORTAL_URL}?kemh1=0-14` },
@@ -1562,8 +1562,23 @@
             if (contentSelect && contentOptions) {
               contentOptions.classList.toggle('hidden', !chapter.hasNotesOption);
               contentSelect.value = 'textbook';
+              const notesOption = contentSelect.querySelector('option[value="notes"]');
+              if (notesOption) notesOption.textContent = chapter.notesUrl ? 'Notes' : 'Notes (coming soon)';
             }
           } else if (select === contentSelect) {
+            if (select.value === 'notes' && chapter.hasNotesOption && chapter.notesUrl) {
+              const notesUrl = this.safeNcertBookUrl(chapter.notesUrl);
+              if (!notesUrl) {
+                this.showToast('This chapter has an invalid notes PDF link.');
+                return;
+              }
+              link.href = notesUrl;
+              link.textContent = `Read Chapter ${chapter.number} Notes`;
+              link.removeAttribute('aria-disabled');
+              link.removeAttribute('tabindex');
+              link.classList.remove('pointer-events-none', 'opacity-50');
+              return;
+            }
             if (select.value === 'notes' && chapter.hasNotesOption) {
               link.href = '#';
               link.textContent = 'Notes coming soon';
@@ -1640,7 +1655,7 @@
                     <label for="ncert-content-${Number(book.id)}" class="block text-xs font-bold text-zinc-300 mb-1.5">Chapter content</label>
                     <select id="ncert-content-${Number(book.id)}" data-ncert-content-select data-ncert-book-id="${Number(book.id)}" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none">
                       <option value="textbook">Textbook chapter</option>
-                      <option value="notes">Notes (coming soon)</option>
+                      <option value="notes">${initialChapter.notesUrl ? 'Notes' : 'Notes (coming soon)'}</option>
                     </select>
                   </div>
                 </div>
