@@ -604,6 +604,57 @@
 
     <!-- ==================== HOME DASHBOARD ==================== -->
     <section id="tab-home" class="hidden space-y-6">
+      <div class="space-y-1">
+        <h2 class="text-xl sm:text-2xl font-black text-white">Home</h2>
+        <p class="text-sm text-zinc-400">Choose where to continue your learning.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+        <button type="button" onclick="app.switchTab('stats')" class="app-shell-panel rounded-2xl border border-red-700/70 hover:border-red-500 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-red-600 text-white">S</span>
+          <span class="block text-base font-extrabold text-white mt-3">Stats</span>
+          <span class="block text-xs text-zinc-400 mt-1">Review accuracy, streaks, missed questions, and progress.</span>
+        </button>
+        <button type="button" onclick="app.switchTab('quiz')" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">Q</span>
+          <span class="block text-base font-extrabold text-white mt-3">Start Quiz</span>
+          <span class="block text-xs text-zinc-400 mt-1">Practice questions by subject, difficulty, or random rounds.</span>
+        </button>
+        <button type="button" onclick="app.switchTab('book')" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">B</span>
+          <span class="block text-base font-extrabold text-white mt-3">Book</span>
+          <span class="block text-xs text-zinc-400 mt-1">Browse the Quizify question book and explanations.</span>
+        </button>
+        <button type="button" onclick="app.switchTab('ncert')" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">N</span>
+          <span class="block text-base font-extrabold text-white mt-3">NCERT Books</span>
+          <span class="block text-xs text-zinc-400 mt-1">Open textbooks, chapters, and available notes.</span>
+        </button>
+        <button type="button" onclick="app.switchTab('create')" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">+</span>
+          <span class="block text-base font-extrabold text-white mt-3">Create Quiz</span>
+          <span class="block text-xs text-zinc-400 mt-1">Build and save a custom Quizify question deck.</span>
+        </button>
+        <button type="button" onclick="app.switchTab('settings')" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">⚙</span>
+          <span class="block text-base font-extrabold text-white mt-3">Settings</span>
+          <span class="block text-xs text-zinc-400 mt-1">Customize the theme and book-corner preferences.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STATS DASHBOARD ==================== -->
+    <section id="tab-stats" class="hidden space-y-6">
+      <div class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white">Stats</h2>
+          <p class="text-xs text-zinc-400">Your saved quiz performance and progress.</p>
+        </div>
+        <button type="button" onclick="app.switchTab('home')" class="px-4 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 hover:text-white border border-zinc-800 text-xs sm:text-sm font-bold transition">
+          Home
+        </button>
+      </div>
+
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <div class="crimson-surface rounded-2xl border border-zinc-800 p-4 sm:p-5">
           <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Overall Accuracy</p>
@@ -1997,21 +2048,24 @@
         this.activeTab = tabName;
         this.stopTimer();
 
-        const tabs = ['quiz', 'book', 'ncert', 'create', 'home', 'settings'];
+        const tabs = ['quiz', 'book', 'ncert', 'create', 'home', 'stats', 'settings'];
         tabs.forEach(t => {
           const section = document.getElementById(`tab-${t}`);
           const deskBtn = document.getElementById(`desk-tab-${t}`);
           const mobBtn = document.getElementById(`mob-tab-${t}`);
+          const navActive = t === tabName || (tabName === 'stats' && t === 'home');
 
           if (t === tabName) {
             section.classList.remove('hidden');
-            if (deskBtn) deskBtn.className = 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-red-600 text-white shadow transition';
-            if (mobBtn) mobBtn.className = 'flex flex-col items-center justify-center gap-1 text-xs font-extrabold text-red-400 bg-red-950/35 transition';
           } else {
             section.classList.add('hidden');
-            if (deskBtn) deskBtn.className = 'px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition';
-            if (mobBtn) mobBtn.className = 'flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition';
           }
+          if (deskBtn) deskBtn.className = navActive
+            ? 'px-3.5 py-2 rounded-lg text-xs font-extrabold bg-red-600 text-white shadow transition'
+            : 'px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition';
+          if (mobBtn) mobBtn.className = navActive
+            ? 'flex flex-col items-center justify-center gap-1 text-xs font-extrabold text-red-400 bg-red-950/35 transition'
+            : 'flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition';
         });
 
         const sharedFilter = document.getElementById('shared-filter-panel');
@@ -2030,7 +2084,7 @@
           this.renderNcertBooks();
         } else if (tabName === 'create') {
           this.renderDraftQuestions();
-        } else if (tabName === 'home') {
+        } else if (tabName === 'stats') {
           this.renderStats();
         }
 
