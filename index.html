@@ -134,8 +134,8 @@
         </button>
 
         <nav aria-label="Primary App Navigation" class="hidden md:flex items-center gap-1 bg-zinc-950 p-1 rounded-xl border border-zinc-800">
-          <button type="button" id="desk-tab-quiz" onclick="app.switchTab('quiz')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-red-600 text-white shadow transition">
-            Quiz
+          <button type="button" id="desk-tab-home" onclick="app.switchTab('home')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
+            Home
           </button>
           <button type="button" id="desk-tab-book" onclick="app.switchTab('book')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
             Book
@@ -146,8 +146,8 @@
           <button type="button" id="desk-tab-create" onclick="app.switchTab('create')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
             Create
           </button>
-          <button type="button" id="desk-tab-home" onclick="app.switchTab('home')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
-            Home
+          <button type="button" id="desk-tab-quiz" onclick="app.switchTab('quiz')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-red-600 text-white shadow transition">
+            Quiz
           </button>
           <button type="button" id="desk-tab-settings" onclick="app.switchTab('settings')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
             Settings
@@ -761,9 +761,9 @@
   <!-- Mobile-First Bottom Navigation Bar -->
   <nav aria-label="Mobile Bottom Navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0b0b0e]/95 backdrop-blur border-t-2 border-red-700/80 pb-[env(safe-area-inset-bottom)]">
     <div class="grid grid-cols-6 h-16">
-      <button type="button" id="mob-tab-quiz" onclick="app.switchTab('quiz')" class="flex flex-col items-center justify-center gap-1 text-xs font-extrabold text-red-400 bg-red-950/30 transition">
-        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-red-600 text-white">Q</span>
-        <span>Quiz</span>
+      <button type="button" id="mob-tab-home" onclick="app.switchTab('home')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
+        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">H</span>
+        <span>Home</span>
       </button>
       <button type="button" id="mob-tab-book" onclick="app.switchTab('book')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
         <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">B</span>
@@ -777,9 +777,9 @@
         <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">+</span>
         <span>Create</span>
       </button>
-      <button type="button" id="mob-tab-home" onclick="app.switchTab('home')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
-        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">H</span>
-        <span>Home</span>
+      <button type="button" id="mob-tab-quiz" onclick="app.switchTab('quiz')" class="flex flex-col items-center justify-center gap-1 text-xs font-extrabold text-red-400 bg-red-950/30 transition">
+        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-red-600 text-white">Q</span>
+        <span>Quiz</span>
       </button>
       <button type="button" id="mob-tab-settings" onclick="app.switchTab('settings')" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-zinc-400 hover:text-white transition">
         <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">S</span>
