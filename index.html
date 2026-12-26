@@ -146,8 +146,8 @@
           <button type="button" id="desk-tab-create" onclick="app.switchTab('create')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
             Create
           </button>
-          <button type="button" id="desk-tab-stats" onclick="app.switchTab('stats')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
-            Stats
+          <button type="button" id="desk-tab-home" onclick="app.switchTab('home')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
+            Home
           </button>
           <button type="button" id="desk-tab-settings" onclick="app.switchTab('settings')" class="px-3.5 py-2 rounded-lg text-xs font-extrabold text-zinc-300 hover:text-white hover:bg-zinc-900 transition">
             Settings
@@ -350,8 +350,8 @@
             </div>
 
             <div class="flex items-center gap-2">
-              <button type="button" id="btn-quiz-stats" onclick="app.switchTab('stats')" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 hover:text-white border border-zinc-800 text-xs font-bold transition">
-                View Stats
+              <button type="button" id="btn-quiz-home" onclick="app.switchTab('home')" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 hover:text-white border border-zinc-800 text-xs font-bold transition">
+                Home
               </button>
               <button type="button" id="btn-show-answer" onclick="app.showAnswerNow()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-red-950/60 text-red-300 hover:text-white border border-red-800/70 text-xs font-bold transition">
                 Show Answer (H)
@@ -602,8 +602,8 @@
       </form>
     </section>
 
-    <!-- ==================== TAB 4: STATS ==================== -->
-    <section id="tab-stats" class="hidden space-y-6">
+    <!-- ==================== HOME DASHBOARD ==================== -->
+    <section id="tab-home" class="hidden space-y-6">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
         <div class="crimson-surface rounded-2xl border border-zinc-800 p-4 sm:p-5">
           <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Overall Accuracy</p>
@@ -751,9 +751,9 @@
         <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">+</span>
         <span>Create</span>
       </button>
-      <button type="button" id="mob-tab-stats" onclick="app.switchTab('stats')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
-        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">S</span>
-        <span>Stats</span>
+      <button type="button" id="mob-tab-home" onclick="app.switchTab('home')" class="flex flex-col items-center justify-center gap-1 text-xs font-bold text-zinc-400 hover:text-white transition">
+        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">H</span>
+        <span>Home</span>
       </button>
       <button type="button" id="mob-tab-settings" onclick="app.switchTab('settings')" class="flex flex-col items-center justify-center gap-1 text-[10px] font-bold text-zinc-400 hover:text-white transition">
         <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-200">S</span>
@@ -1997,7 +1997,7 @@
         this.activeTab = tabName;
         this.stopTimer();
 
-        const tabs = ['quiz', 'book', 'ncert', 'create', 'stats', 'settings'];
+        const tabs = ['quiz', 'book', 'ncert', 'create', 'home', 'settings'];
         tabs.forEach(t => {
           const section = document.getElementById(`tab-${t}`);
           const deskBtn = document.getElementById(`desk-tab-${t}`);
@@ -2030,7 +2030,7 @@
           this.renderNcertBooks();
         } else if (tabName === 'create') {
           this.renderDraftQuestions();
-        } else if (tabName === 'stats') {
+        } else if (tabName === 'home') {
           this.renderStats();
         }
 
