@@ -1259,10 +1259,87 @@
     const NCERT_STORAGE_KEY = 'quizify_ncert_books_v1';
     const NCERT_PORTAL_URL = 'https://ncert.nic.in/textbook.php';
     const NCERT_CLASSES = ['ALL', ...Array.from({ length: 8 }, (_, index) => `Class ${index + 5}`)];
+    const NCERT_EBOOKS_BY_CLASS = {
+      5: [
+        { subject: 'Mathematics', title: 'Maths Mela (New) / Math-Magic', code: 'eemh1', chapters: 14 },
+        { subject: 'English', title: 'Santoor (New) / Marigold', code: 'eeen1', chapters: 10 },
+        { subject: 'Hindi', title: 'Veena (New) / Rimjhim', code: 'ehhn1', chapters: 18 },
+        { subject: 'EVS', title: 'Our Wondrous World / Looking Around', code: 'eeap1', chapters: 22 }
+      ],
+      6: [
+        { subject: 'Mathematics', title: 'Ganita Prakash', code: 'fegp1', chapters: 10 },
+        { subject: 'Science', title: 'Curiosity', code: 'fecu1', chapters: 12 },
+        { subject: 'English', title: 'Poorvi', code: 'fepr1', chapters: 5 },
+        { subject: 'Social Science', title: 'Exploring Society: India and Beyond', code: 'fees1', chapters: 14 },
+        { subject: 'Hindi', title: 'Malhar', code: 'fhml1', chapters: 13 }
+      ],
+      7: [
+        { subject: 'Mathematics', title: 'Ganita Prakash (Class 7)', code: 'gegp1', chapters: 10 },
+        { subject: 'Science', title: 'Curiosity (Class 7)', code: 'gecu1', chapters: 12 },
+        { subject: 'English', title: 'Poorvi (Class 7)', code: 'gepr1', chapters: 5 },
+        { subject: 'Social Science', title: 'Exploring Society (Class 7)', code: 'gees1', chapters: 12 }
+      ],
+      8: [
+        { subject: 'Mathematics', title: 'Mathematics (Class 8)', code: 'hemh1', chapters: 13 },
+        { subject: 'Science', title: 'Science (Class 8)', code: 'hesc1', chapters: 13 },
+        { subject: 'English', title: 'Honeydew', code: 'hehd1', chapters: 8 },
+        { subject: 'English Suppl.', title: 'It So Happened', code: 'heih1', chapters: 8 },
+        { subject: 'Social Science', title: 'History / Geography / Civics', code: 'hess1', chapters: 8 }
+      ],
+      9: [
+        { subject: 'Mathematics', title: 'Mathematics (Class 9)', code: 'iemh1', chapters: 12 },
+        { subject: 'Science', title: 'Science (Class 9)', code: 'iesc1', chapters: 12 },
+        { subject: 'English', title: 'Beehive', code: 'iebe1', chapters: 9 },
+        { subject: 'English Suppl.', title: 'Moments', code: 'iemo1', chapters: 9 },
+        { subject: 'History', title: 'India and the Contemporary World - I', code: 'iess3', chapters: 5 },
+        { subject: 'Geography', title: 'Contemporary India - I', code: 'iess1', chapters: 6 },
+        { subject: 'Pol. Science', title: 'Democratic Politics - I', code: 'iess4', chapters: 5 },
+        { subject: 'Economics', title: 'Economics (Class 9)', code: 'iess2', chapters: 4 }
+      ],
+      10: [
+        { subject: 'Mathematics', title: 'Mathematics (Class 10)', code: 'jemh1', chapters: 14 },
+        { subject: 'Science', title: 'Science (Class 10)', code: 'jesc1', chapters: 13 },
+        { subject: 'English', title: 'First Flight', code: 'jeff1', chapters: 9 },
+        { subject: 'English Suppl.', title: 'Footprints Without Feet', code: 'jefp1', chapters: 9 },
+        { subject: 'History', title: 'India and the Contemporary World - II', code: 'jess3', chapters: 5 },
+        { subject: 'Geography', title: 'Contemporary India - II', code: 'jess1', chapters: 7 },
+        { subject: 'Pol. Science', title: 'Democratic Politics - II', code: 'jess4', chapters: 5 },
+        { subject: 'Economics', title: 'Understanding Economic Development', code: 'jess2', chapters: 5 }
+      ],
+      11: [
+        { subject: 'Physics', title: 'Physics Part I', code: 'keph1', chapters: 7 },
+        { subject: 'Physics', title: 'Physics Part II', code: 'keph2', chapters: 7 },
+        { subject: 'Chemistry', title: 'Chemistry Part I', code: 'kech1', chapters: 6 },
+        { subject: 'Chemistry', title: 'Chemistry Part II', code: 'kech2', chapters: 3 },
+        { subject: 'Mathematics', title: 'Mathematics (Class 11)', code: 'kemh1', chapters: 14 },
+        { subject: 'Biology', title: 'Biology (Class 11)', code: 'kebo1', chapters: 19 },
+        { subject: 'English', title: 'Hornbill', code: 'kehb1', chapters: 6 },
+        { subject: 'English Suppl.', title: 'Snapshots', code: 'kesp1', chapters: 5 },
+        { subject: 'Computer Sc.', title: 'Computer Science (Python)', code: 'kecs1', chapters: 11 },
+        { subject: 'Economics', title: 'Indian Economic Development', code: 'keec1', chapters: 8 },
+        { subject: 'Accountancy', title: 'Financial Accounting - I', code: 'keac1', chapters: 7 }
+      ],
+      12: [
+        { subject: 'Physics', title: 'Physics Part I', code: 'leph1', chapters: 8 },
+        { subject: 'Physics', title: 'Physics Part II', code: 'leph2', chapters: 6 },
+        { subject: 'Chemistry', title: 'Chemistry Part I', code: 'lech1', chapters: 5 },
+        { subject: 'Chemistry', title: 'Chemistry Part II', code: 'lech2', chapters: 5 },
+        { subject: 'Mathematics', title: 'Mathematics Part I', code: 'lemh1', chapters: 6 },
+        { subject: 'Mathematics', title: 'Mathematics Part II', code: 'lemh2', chapters: 7 },
+        { subject: 'Biology', title: 'Biology (Class 12)', code: 'lebo1', chapters: 13 },
+        { subject: 'English', title: 'Flamingo', code: 'lefl1', chapters: 8 },
+        { subject: 'English Suppl.', title: 'Vistas', code: 'levt1', chapters: 6 },
+        { subject: 'Computer Sc.', title: 'Computer Science (Class 12)', code: 'lecs1', chapters: 13 }
+      ]
+    };
+    const NCERT_EBOOK_LIBRARY = Object.entries(NCERT_EBOOKS_BY_CLASS).flatMap(([classNumber, books]) =>
+      books.map(book => ({ ...book, id: `${classNumber}-${book.code}`, cls: `Class ${classNumber}` }))
+    );
     const DEFAULT_NCERT_BOOKS = [
       { id: 1, cls: 'Class 11', subject: 'Physics', title: 'Physics Part I', info: 'Units, Kinematics, Laws of Motion, Gravitation', url: `${NCERT_PORTAL_URL}?keph1=0-7` },
       { id: 2, cls: 'Class 11', subject: 'Physics', title: 'Physics Part II', info: 'Mechanical Properties, Thermodynamics, Oscillations, Waves', url: `${NCERT_PORTAL_URL}?keph2=0-7` },
       { id: 3, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Structure of Atom, Bonding, Thermodynamics, Equilibrium', url: `${NCERT_PORTAL_URL}?kech1=0-6` },
+      { id: 1001, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 2', info: 'Organic Chemistry - Some Basic Principles and Techniques', url: './chemistry-part-2-chapter-2.pdf' },
       { id: 4, cls: 'Class 11', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Sets, Trigonometry, Calculus, Probability', url: `${NCERT_PORTAL_URL}?kemh1=0-14` },
       { id: 5, cls: 'Class 11', subject: 'English', title: 'Hornbill & Snapshots', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL },
       { id: 6, cls: 'Class 10', subject: 'Mathematics', title: 'Mathematics', info: 'Polynomials, Quadratics, Triangles, Trigonometry', url: `${NCERT_PORTAL_URL}?jemh1=0-14` },
@@ -1329,10 +1406,17 @@
           }
           const parsed = JSON.parse(saved);
           if (!Array.isArray(parsed)) throw new TypeError('Saved NCERT books must be a list.');
-          this.ncertBooks = parsed.filter(book =>
+          const savedBooks = parsed.filter(book =>
             book && Number.isFinite(Number(book.id)) &&
             ['cls', 'subject', 'title', 'info', 'url'].every(key => typeof book[key] === 'string')
           );
+          const missingDefaults = DEFAULT_NCERT_BOOKS.filter(defaultBook =>
+            !savedBooks.some(savedBook =>
+              Number(savedBook.id) === Number(defaultBook.id) ||
+              (savedBook.cls === defaultBook.cls && savedBook.title === defaultBook.title)
+            )
+          );
+          this.ncertBooks = [...savedBooks, ...missingDefaults];
         } catch (err) {
           console.error('Quizify NCERT book storage load error:', err);
           this.ncertBooks = DEFAULT_NCERT_BOOKS.map(book => ({ ...book }));
@@ -1353,6 +1437,7 @@
       safeNcertBookUrl(value) {
         const trimmed = String(value || '').trim();
         if (/^file:\/\/\//i.test(trimmed)) return trimmed;
+        if (/^\.\/[^?#]+\.pdf(?:[?#].*)?$/i.test(trimmed) && !trimmed.includes('..')) return trimmed;
         try {
           const url = new URL(trimmed);
           if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
