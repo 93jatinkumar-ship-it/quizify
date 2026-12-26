@@ -1341,7 +1341,7 @@
       { id: 3, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Structure of Atom, Bonding, Thermodynamics, Equilibrium', url: `${NCERT_PORTAL_URL}?kech1=0-6` },
       { id: 1005, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapters 1-3', info: 'Select a chapter: Redox Reactions, Organic Chemistry, or Hydrocarbons', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-1.pdf', chapters: [
         { number: 1, title: 'Redox Reactions (Unit 7)', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-1.pdf' },
-        { number: 2, title: 'Organic Chemistry - Some Basic Principles and Techniques', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-2.pdf' },
+        { number: 2, title: 'Organic Chemistry - Some Basic Principles and Techniques', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-2.pdf', hasNotesOption: true },
         { number: 3, title: 'Hydrocarbons (Unit 9)', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-3.pdf' }
       ] },
       { id: 4, cls: 'Class 11', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Sets, Trigonometry, Calculus, Probability', url: `${NCERT_PORTAL_URL}?kemh1=0-14` },
@@ -1548,13 +1548,31 @@
         });
 
         grid.addEventListener('change', (event) => {
-          const select = event.target.closest('select[data-ncert-chapter-select]');
+          const select = event.target.closest('select[data-ncert-chapter-select], select[data-ncert-content-select]');
           if (!select) return;
           const book = this.ncertBooks.find(item => Number(item.id) === Number(select.dataset.ncertBookId));
-          const chapter = book?.chapters?.find(item => Number(item.number) === Number(select.value));
           const card = select.closest('[data-ncert-chapter-card]');
           const link = card?.querySelector('[data-ncert-chapter-link]');
+          const chapterSelect = card?.querySelector('[data-ncert-chapter-select]');
+          const contentSelect = card?.querySelector('[data-ncert-content-select]');
+          const contentOptions = card?.querySelector('[data-ncert-content-options]');
+          const chapter = book?.chapters?.find(item => Number(item.number) === Number(chapterSelect?.value));
           if (!chapter || !link) return;
+          if (select === chapterSelect) {
+            if (contentSelect && contentOptions) {
+              contentOptions.classList.toggle('hidden', !chapter.hasNotesOption);
+              contentSelect.value = 'textbook';
+            }
+          } else if (select === contentSelect) {
+            if (select.value === 'notes' && chapter.hasNotesOption) {
+              link.href = '#';
+              link.textContent = 'Notes coming soon';
+              link.setAttribute('aria-disabled', 'true');
+              link.tabIndex = -1;
+              link.classList.add('pointer-events-none', 'opacity-50');
+              return;
+            }
+          }
           const url = this.safeNcertBookUrl(chapter.url);
           if (!url) {
             this.showToast('This chapter has an invalid PDF link.');
@@ -1562,6 +1580,9 @@
           }
           link.href = url;
           link.textContent = `Read Chapter ${chapter.number}`;
+          link.removeAttribute('aria-disabled');
+          link.removeAttribute('tabindex');
+          link.classList.remove('pointer-events-none', 'opacity-50');
         });
       },
 
@@ -1615,6 +1636,13 @@
                       return `<option value="${Number(chapter.number)}">Chapter ${Number(chapter.number)}: ${this.escapeHtml(chapter.title)}</option>`;
                     }).join('')}
                   </select>
+                  <div class="mt-3 ${initialChapter.hasNotesOption ? '' : 'hidden'}" data-ncert-content-options>
+                    <label for="ncert-content-${Number(book.id)}" class="block text-xs font-bold text-zinc-300 mb-1.5">Chapter 2 content</label>
+                    <select id="ncert-content-${Number(book.id)}" data-ncert-content-select data-ncert-book-id="${Number(book.id)}" class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none">
+                      <option value="textbook">Textbook chapter</option>
+                      <option value="notes">Notes (coming soon)</option>
+                    </select>
+                  </div>
                 </div>
                 <div class="pt-3 border-t border-zinc-800/80">
                   <a data-ncert-chapter-link href="${this.escapeHtml(initialUrl)}" target="_self" rel="noopener noreferrer" class="block text-center px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">Read Chapter ${Number(initialChapter.number)}</a>
