@@ -1342,6 +1342,7 @@
       { id: 1001, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 2', info: 'Organic Chemistry - Some Basic Principles and Techniques', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-2.pdf' },
       { id: 1002, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 1', info: 'Redox Reactions (Unit 7)', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-1.pdf' },
       { id: 1004, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 3', info: 'Hydrocarbons (Unit 9)', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-3.pdf' },
+      { id: 1005, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapters 1-3', info: 'Select a chapter: Redox Reactions, Organic Chemistry, or Hydrocarbons', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-1.pdf', chapterIds: [1002, 1001, 1004] },
       { id: 4, cls: 'Class 11', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Sets, Trigonometry, Calculus, Probability', url: `${NCERT_PORTAL_URL}?kemh1=0-14` },
       { id: 5, cls: 'Class 11', subject: 'English', title: 'Hornbill & Snapshots', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL },
       { id: 6, cls: 'Class 10', subject: 'Mathematics', title: 'Mathematics', info: 'Polynomials, Quadratics, Triangles, Trigonometry', url: `${NCERT_PORTAL_URL}?jemh1=0-14` },
@@ -1537,6 +1538,18 @@
             }
           }
         });
+
+        grid.addEventListener('change', (event) => {
+          const select = event.target.closest('select[data-ncert-chapter-select]');
+          if (!select) return;
+          const chapter = this.ncertBooks.find(item => Number(item.id) === Number(select.value));
+          const card = select.closest('[data-ncert-chapter-card]');
+          const link = card?.querySelector('[data-ncert-chapter-link]');
+          if (!chapter || !link) return;
+          const chapterNumber = chapter.title.match(/Chapter\s+(\d+)/i)?.[1];
+          link.href = this.getNcertBookUrl(chapter);
+          link.textContent = chapterNumber ? `Read Chapter ${chapterNumber}` : 'Read selected chapter';
+        });
       },
 
       renderNcertBooks() {
@@ -1550,7 +1563,10 @@
           const matchSubject = subjectValue === 'ALL' || book.subject.toLowerCase() === subjectValue.toLowerCase();
           const matchQuery = !query || [book.title, book.subject, book.info, book.cls]
             .some(value => value.toLowerCase().includes(query));
-          return matchClass && matchSubject && matchQuery;
+          const hasChapterOptions = !Array.isArray(book.chapterIds) || book.chapterIds.some(id =>
+            this.ncertBooks.some(chapter => Number(chapter.id) === Number(id))
+          );
+          return matchClass && matchSubject && matchQuery && hasChapterOptions;
         });
         const count = document.getElementById('ncert-book-count');
         if (count) count.textContent = `${filtered.length} ${filtered.length === 1 ? 'book' : 'books'} shown`;
@@ -1568,6 +1584,35 @@
         }
 
         grid.innerHTML = filtered.map(book => {
+          if (Array.isArray(book.chapterIds)) {
+            const chapters = book.chapterIds
+              .map(id => this.ncertBooks.find(item => Number(item.id) === Number(id)))
+              .filter(Boolean);
+            const initialChapter = chapters[0];
+            if (!initialChapter) return '';
+            return `
+              <article data-ncert-chapter-card class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-red-700/70 transition">
+                <div>
+                  <div class="flex flex-wrap gap-2 mb-2">
+                    <span class="px-2.5 py-1 rounded-full bg-red-950/60 border border-red-800/60 text-red-200 text-[11px] font-bold">${this.escapeHtml(book.cls)}</span>
+                    <span class="px-2.5 py-1 rounded-full bg-red-950/60 border border-red-800/60 text-red-200 text-[11px] font-bold">${this.escapeHtml(book.subject)}</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-white">${this.escapeHtml(book.title)}</h3>
+                  <p class="text-xs text-zinc-400 mt-1 leading-relaxed">${this.escapeHtml(book.info)}</p>
+                  <label for="ncert-chapter-${Number(book.id)}" class="block text-xs font-bold text-zinc-300 mt-4 mb-1.5">Choose a chapter</label>
+                  <select id="ncert-chapter-${Number(book.id)}" data-ncert-chapter-select class="w-full px-3 py-2 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white focus:border-red-500 focus:outline-none">
+                    ${chapters.map((chapter, index) => {
+                      const chapterNumber = chapter.title.match(/Chapter\s+(\d+)/i)?.[1] || String(index + 1);
+                      return `<option value="${Number(chapter.id)}">Chapter ${chapterNumber}: ${this.escapeHtml(chapter.info)}</option>`;
+                    }).join('')}
+                  </select>
+                </div>
+                <div class="pt-3 border-t border-zinc-800/80">
+                  <a data-ncert-chapter-link href="${this.escapeHtml(this.getNcertBookUrl(initialChapter))}" target="_self" rel="noopener noreferrer" class="block text-center px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">Read Chapter ${initialChapter.title.match(/Chapter\s+(\d+)/i)?.[1] || '1'}</a>
+                </div>
+              </article>
+            `;
+          }
           const bookUrl = this.getNcertBookUrl(book);
           const buttonLabel = bookUrl.startsWith(NCERT_PORTAL_URL) ? 'Browse eBooks' : 'Read eBook';
           const linkTarget = /\.pdf(?:[?#]|$)/i.test(bookUrl) ? '_self' : '_blank';
