@@ -1340,9 +1340,8 @@
       { id: 2, cls: 'Class 11', subject: 'Physics', title: 'Physics Part II', info: 'Mechanical Properties, Thermodynamics, Oscillations, Waves', url: `${NCERT_PORTAL_URL}?keph2=0-7` },
       { id: 3, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Structure of Atom, Bonding, Thermodynamics, Equilibrium', url: `${NCERT_PORTAL_URL}?kech1=0-6` },
       { id: 1001, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 2', info: 'Organic Chemistry - Some Basic Principles and Techniques', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-2.pdf' },
-      { id: 1002, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 7', info: 'Official NCERT Class 11 Chemistry chapter 7 PDF', url: 'https://ncert.nic.in/textbook/pdf/kech201.pdf' },
-      { id: 1003, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 8', info: 'Official NCERT Class 11 Chemistry chapter 8 PDF', url: 'https://ncert.nic.in/textbook/pdf/kech202.pdf' },
-      { id: 1004, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 9', info: 'Official NCERT Class 11 Chemistry chapter 9 PDF', url: 'https://ncert.nic.in/textbook/pdf/kech203.pdf' },
+      { id: 1002, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 1', info: 'Official NCERT Class 11 Chemistry chapter 1 PDF', url: 'https://ncert.nic.in/textbook/pdf/kech201.pdf' },
+      { id: 1004, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 3', info: 'Official NCERT Class 11 Chemistry chapter 3 PDF', url: 'https://ncert.nic.in/textbook/pdf/kech203.pdf' },
       { id: 4, cls: 'Class 11', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Sets, Trigonometry, Calculus, Probability', url: `${NCERT_PORTAL_URL}?kemh1=0-14` },
       { id: 5, cls: 'Class 11', subject: 'English', title: 'Hornbill & Snapshots', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL },
       { id: 6, cls: 'Class 10', subject: 'Mathematics', title: 'Mathematics', info: 'Polynomials, Quadratics, Triangles, Trigonometry', url: `${NCERT_PORTAL_URL}?jemh1=0-14` },
@@ -1412,7 +1411,17 @@
           const savedBooks = parsed.filter(book =>
             book && Number.isFinite(Number(book.id)) &&
             ['cls', 'subject', 'title', 'info', 'url'].every(key => typeof book[key] === 'string')
-          );
+          ).filter(book =>
+            !(Number(book.id) === 1003 && book.cls === 'Class 11' && book.subject === 'Chemistry')
+          ).map(book => {
+            const updatedDefault = DEFAULT_NCERT_BOOKS.find(defaultBook =>
+              Number(defaultBook.id) === Number(book.id) &&
+              defaultBook.cls === book.cls &&
+              defaultBook.subject === book.subject
+            );
+            if (!updatedDefault || ![1002, 1004].includes(Number(book.id))) return book;
+            return { ...book, title: updatedDefault.title, info: updatedDefault.info };
+          });
           const missingDefaults = DEFAULT_NCERT_BOOKS.filter(defaultBook =>
             !savedBooks.some(savedBook =>
               Number(savedBook.id) === Number(defaultBook.id) ||
