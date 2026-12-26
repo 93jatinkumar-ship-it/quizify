@@ -1340,8 +1340,8 @@
       { id: 2, cls: 'Class 11', subject: 'Physics', title: 'Physics Part II', info: 'Mechanical Properties, Thermodynamics, Oscillations, Waves', url: `${NCERT_PORTAL_URL}?keph2=0-7` },
       { id: 3, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Structure of Atom, Bonding, Thermodynamics, Equilibrium', url: `${NCERT_PORTAL_URL}?kech1=0-6` },
       { id: 1001, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 2', info: 'Organic Chemistry - Some Basic Principles and Techniques', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-2.pdf' },
-      { id: 1002, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 1', info: 'Official NCERT Class 11 Chemistry chapter 1 PDF', url: 'https://ncert.nic.in/textbook/pdf/kech201.pdf' },
-      { id: 1004, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 3', info: 'Official NCERT Class 11 Chemistry chapter 3 PDF', url: 'https://ncert.nic.in/textbook/pdf/kech203.pdf' },
+      { id: 1002, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 1', info: 'Browse the official NCERT Class 11 Chemistry Part II textbook', url: `${NCERT_PORTAL_URL}?kech2=0-3` },
+      { id: 1004, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 3', info: 'Browse the official NCERT Class 11 Chemistry Part II textbook', url: `${NCERT_PORTAL_URL}?kech2=0-3` },
       { id: 4, cls: 'Class 11', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Sets, Trigonometry, Calculus, Probability', url: `${NCERT_PORTAL_URL}?kemh1=0-14` },
       { id: 5, cls: 'Class 11', subject: 'English', title: 'Hornbill & Snapshots', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL },
       { id: 6, cls: 'Class 10', subject: 'Mathematics', title: 'Mathematics', info: 'Polynomials, Quadratics, Triangles, Trigonometry', url: `${NCERT_PORTAL_URL}?jemh1=0-14` },
@@ -1420,7 +1420,7 @@
               defaultBook.subject === book.subject
             );
             if (!updatedDefault || ![1002, 1004].includes(Number(book.id))) return book;
-            return { ...book, title: updatedDefault.title, info: updatedDefault.info };
+            return { ...book, title: updatedDefault.title, info: updatedDefault.info, url: updatedDefault.url };
           });
           const missingDefaults = DEFAULT_NCERT_BOOKS.filter(defaultBook =>
             !savedBooks.some(savedBook =>
@@ -1569,7 +1569,7 @@
 
         grid.innerHTML = filtered.map(book => {
           const bookUrl = this.getNcertBookUrl(book);
-          const buttonLabel = bookUrl === NCERT_PORTAL_URL ? 'Browse eBooks' : 'Read eBook';
+          const buttonLabel = bookUrl.startsWith(NCERT_PORTAL_URL) ? 'Browse eBooks' : 'Read eBook';
           const linkTarget = /\.pdf(?:[?#]|$)/i.test(bookUrl) ? '_self' : '_blank';
           return `
           <article class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-red-700/70 transition">
