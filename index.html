@@ -349,9 +349,14 @@
               </span>
             </div>
 
-            <button type="button" id="btn-show-answer" onclick="app.showAnswerNow()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-red-950/60 text-red-300 hover:text-white border border-red-800/70 text-xs font-bold transition">
-              Show Answer (H)
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-quiz-stats" onclick="app.switchTab('stats')" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 hover:text-white border border-zinc-800 text-xs font-bold transition">
+                View Stats
+              </button>
+              <button type="button" id="btn-show-answer" onclick="app.showAnswerNow()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-red-950/60 text-red-300 hover:text-white border border-red-800/70 text-xs font-bold transition">
+                Show Answer (H)
+              </button>
+            </div>
           </div>
 
           <h2 id="q-prompt" class="text-lg sm:text-2xl font-extrabold text-white leading-snug">
