@@ -1339,7 +1339,7 @@
       { id: 1, cls: 'Class 11', subject: 'Physics', title: 'Physics Part I', info: 'Units, Kinematics, Laws of Motion, Gravitation', url: `${NCERT_PORTAL_URL}?keph1=0-7` },
       { id: 2, cls: 'Class 11', subject: 'Physics', title: 'Physics Part II', info: 'Mechanical Properties, Thermodynamics, Oscillations, Waves', url: `${NCERT_PORTAL_URL}?keph2=0-7` },
       { id: 3, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part I', info: 'Structure of Atom, Bonding, Thermodynamics, Equilibrium', url: `${NCERT_PORTAL_URL}?kech1=0-6` },
-      { id: 1001, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 2', info: 'Organic Chemistry - Some Basic Principles and Techniques', url: './chemistry-part-2-chapter-2.pdf' },
+      { id: 1001, cls: 'Class 11', subject: 'Chemistry', title: 'Chemistry Part II - Chapter 2', info: 'Organic Chemistry - Some Basic Principles and Techniques', url: 'https://93jatinkumar-ship-it.github.io/quizify/chemistry-part-2-chapter-2.pdf' },
       { id: 4, cls: 'Class 11', subject: 'Mathematics', title: 'Mathematics Textbook', info: 'Sets, Trigonometry, Calculus, Probability', url: `${NCERT_PORTAL_URL}?kemh1=0-14` },
       { id: 5, cls: 'Class 11', subject: 'English', title: 'Hornbill & Snapshots', info: 'Core Prose, Poetry, and Supplementary Reader', url: NCERT_PORTAL_URL },
       { id: 6, cls: 'Class 10', subject: 'Mathematics', title: 'Mathematics', info: 'Polynomials, Quadratics, Triangles, Trigonometry', url: `${NCERT_PORTAL_URL}?jemh1=0-14` },
@@ -1558,6 +1558,7 @@
         grid.innerHTML = filtered.map(book => {
           const bookUrl = this.getNcertBookUrl(book);
           const buttonLabel = bookUrl === NCERT_PORTAL_URL ? 'Browse eBooks' : 'Read eBook';
+          const linkTarget = /\.pdf(?:[?#]|$)/i.test(bookUrl) ? '_self' : '_blank';
           return `
           <article class="app-shell-panel rounded-2xl border border-zinc-800 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-red-700/70 transition">
             <div>
@@ -1569,7 +1570,7 @@
               <p class="text-xs text-zinc-400 mt-1 leading-relaxed">${this.escapeHtml(book.info)}</p>
             </div>
             <div class="flex flex-wrap gap-2 pt-3 border-t border-zinc-800/80">
-              <a href="${this.escapeHtml(bookUrl)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
+              <a href="${this.escapeHtml(bookUrl)}" target="${linkTarget}" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-extrabold transition">
                 ${buttonLabel}
               </a>
               <button type="button" data-ncert-action="edit" data-id="${Number(book.id)}" class="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 border border-zinc-800 text-xs font-bold transition">Edit Link</button>
