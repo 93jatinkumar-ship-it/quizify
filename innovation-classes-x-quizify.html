@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Innovation Classes X Quizify</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #f5f5f5; }
+    .quiz-card { background: #141414; border: 1px solid #262626; }
+    .option-btn { transition: all .18s ease; }
+    .option-btn:not(:disabled):hover { border-color: #ef4444; background: #1f1414; transform: translateY(-1px); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div class="w-full max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 flex flex-col gap-4 sm:gap-5">
+    <header class="text-center py-3 sm:py-4 px-4 rounded-2xl quiz-card border-red-600/30 shadow-lg shadow-red-950/20">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/15 border border-red-600/40 text-red-400 text-xs font-bold uppercase mb-2">
+        <span>Class 10 Edition</span><span>•</span><span>2027 Special</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+        INNOVATION CLASSES <span class="text-red-500">X</span> QUIZIFY
+      </h1>
+      <p class="text-xs sm:text-sm text-neutral-400 mt-1 font-medium">Class 10 New Year 2027 Fun Quiz — Boys vs. Girls</p>
+      <a href="./index.html" class="inline-block mt-3 text-xs font-bold text-neutral-300 hover:text-white">← Back to Quizify</a>
+    </header>
+
+    <section class="quiz-card rounded-2xl p-3 sm:p-4 shadow-md">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-bold uppercase tracking-widest text-neutral-400 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-red-500"></span>Live Scoreboard
+        </h2>
+        <button id="resetBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-red-600 text-neutral-200 border border-neutral-700">Reset Quiz</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-xl bg-[#0a0a0a] border border-neutral-800 p-3 flex flex-col items-center">
+          <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-red-400">Team Boys</span>
+          <div id="scoreBoys" class="text-3xl sm:text-4xl font-black text-white my-1 tabular-nums">0</div>
+          <div class="flex flex-wrap justify-center gap-1.5 mt-1 w-full">
+            <button type="button" onclick="adjustScore('boys',10)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-red-600 hover:bg-red-500 text-white">+10</button>
+            <button type="button" onclick="adjustScore('boys',5)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-neutral-800 text-red-300 border border-red-600/30">+5</button>
+            <button type="button" onclick="adjustScore('boys',-5)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-neutral-900 text-neutral-400 border border-neutral-700">-5</button>
+          </div>
+        </div>
+        <div class="rounded-xl bg-[#0a0a0a] border border-neutral-800 p-3 flex flex-col items-center">
+          <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-300">Team Girls</span>
+          <div id="scoreGirls" class="text-3xl sm:text-4xl font-black text-white my-1 tabular-nums">0</div>
+          <div class="flex flex-wrap justify-center gap-1.5 mt-1 w-full">
+            <button type="button" onclick="adjustScore('girls',10)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-red-600 hover:bg-red-500 text-white">+10</button>
+            <button type="button" onclick="adjustScore('girls',5)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-neutral-800 text-red-300 border border-red-600/30">+5</button>
+            <button type="button" onclick="adjustScore('girls',-5)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-neutral-900 text-neutral-400 border border-neutral-700">-5</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav aria-label="Quiz Filter Mode" class="grid grid-cols-3 gap-2 bg-[#141414] p-1.5 rounded-2xl border border-neutral-800">
+      <button type="button" data-mode="all" onclick="setMode('all')" class="mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold">All (Alternate)</button>
+      <button type="button" data-mode="boys" onclick="setMode('boys')" class="mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold">Team Boys (10)</button>
+      <button type="button" data-mode="girls" onclick="setMode('girls')" class="mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold">Team Girls (10)</button>
+    </nav>
+
+    <div id="progressWrapper" class="w-full">
+      <div class="flex justify-between text-xs text-neutral-400 font-medium mb-1.5 px-1">
+        <span id="progressLabel">Question 1 of 20</span><span id="progressPercent">5%</span>
+      </div>
+      <div class="w-full h-2 bg-neutral-900 rounded-full overflow-hidden border border-neutral-800">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-red-700 to-red-500" style="width:5%"></div>
+      </div>
+    </div>
+
+    <main id="quizContainer" class="quiz-card rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="roundBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-600/15 text-red-400 border border-red-600/40"></span>
+        <span id="teamBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black uppercase bg-red-600 text-white"></span>
+      </div>
+      <div class="space-y-1.5">
+        <div id="qMeta" class="text-xs font-bold uppercase tracking-widest text-neutral-500"></div>
+        <h2 id="questionText" class="text-lg sm:text-xl font-bold text-white leading-snug"></h2>
+      </div>
+      <div id="optionsContainer" class="grid grid-cols-1 gap-2.5 mt-1"></div>
+      <div id="explanationBox" class="hidden rounded-xl p-4 bg-[#0a0a0a] border border-red-600/40">
+        <div id="feedbackHeader" class="text-xs font-black uppercase tracking-wider mb-1 text-red-400"></div>
+        <p id="explanationText" class="text-sm text-neutral-200 leading-relaxed"></p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-neutral-800">
+        <button id="prevBtn" type="button" onclick="navigate(-1)" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-neutral-900 text-neutral-200 border border-neutral-700 disabled:opacity-40">← Prev</button>
+        <button id="revealBtn" type="button" onclick="revealAnswer()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-red-600/15 text-red-400 border border-red-600/50">Reveal Answer</button>
+        <button id="nextBtn" type="button" onclick="navigate(1)" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white">Next →</button>
+      </div>
+    </main>
+
+    <section id="resultsBanner" class="hidden quiz-card rounded-2xl p-6 sm:p-8 text-center border-red-500/50">
+      <p class="text-xs font-bold uppercase tracking-widest text-red-400 mb-1">Final Results</p>
+      <h2 id="winnerTitle" class="text-3xl sm:text-4xl font-black text-white mb-2"></h2>
+      <p id="winnerSubtext" class="text-sm sm:text-base text-neutral-300 mb-6">Next year pakka top karunga!</p>
+      <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto mb-6">
+        <div class="rounded-xl bg-[#0a0a0a] border border-neutral-800 p-3"><div class="text-xs font-bold text-red-400">TEAM BOYS</div><div id="finalBoys" class="text-3xl font-black">0</div></div>
+        <div class="rounded-xl bg-[#0a0a0a] border border-neutral-800 p-3"><div class="text-xs font-bold text-rose-300">TEAM GIRLS</div><div id="finalGirls" class="text-3xl font-black">0</div></div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button type="button" onclick="reviewQuestions()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-neutral-800 text-white">Review Questions</button>
+        <button type="button" onclick="resetQuiz()" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-red-600 text-white">Play Again</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="quiz-card rounded-2xl max-w-sm w-full p-5 border-red-600/40 text-center">
+      <h3 class="text-lg font-black text-white mb-1">Reset Quiz?</h3>
+      <p class="text-sm text-neutral-400 mb-5">This will clear both team scores and all selected answers.</p>
+      <div class="flex gap-2.5 justify-center">
+        <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-neutral-800 text-neutral-200">Cancel</button>
+        <button type="button" onclick="confirmReset()" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-red-600 text-white">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BOYS_QUESTIONS = [
+      {id:'B1',team:'boys',round:'Maths — NCERT Ne Dhokha De Diya',question:'Your AP starts at a = 5 and jumps by d = 3 every term—basically how fast your confidence drops during pre-boards. What is the 5th term?',options:{A:'14',B:'17',C:'20',D:'15'},answer:'B',explanation:'5 + 4 × 3 = 17; memorizing one formula is cheaper than crying later.'},
+      {id:'B2',team:'boys',round:'Maths — NCERT Ne Dhokha De Diya',question:'You buy x pens and y notebooks and somehow still have zero notes. If 2x + 3y = 12 and x = 3, what is y?',options:{A:'1',B:'3',C:'2',D:'4'},answer:'C',explanation:'2(3) + 3y = 12 → 3y = 6 → y = 2.'},
+      {id:'B3',team:'boys',round:'Maths — NCERT Ne Dhokha De Diya',question:'A quadratic equation has discriminant D = 0. How many real and equal roots does it have?',options:{A:'0 real roots',B:'1 imaginary root',C:'2 equal real roots',D:'2 distinct real roots'},answer:'C',explanation:'A zero discriminant gives two equal real roots.'},
+      {id:'B4',team:'boys',round:'Maths — NCERT Ne Dhokha De Diya',question:'The mean of 5 test scores is 16, and 4 of them are 15, 18, 14, 17. What was the 5th score?',options:{A:'15',B:'16',C:'18',D:'14'},answer:'B',explanation:'Total = 80; 80 minus 64 = 16.'},
+      {id:'B5',team:'boys',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Standing 1 m in front of a plane mirror, how far is your reflection from you?',options:{A:'0.5 m',B:'1 m',C:'2 m',D:'4 m'},answer:'C',explanation:'The image is 1 m behind the mirror, so the distance is 2 m.'},
+      {id:'B6',team:'boys',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Zinc reacts with dilute sulfuric acid. Which gas is released?',options:{A:'Oxygen',B:'Carbon dioxide',C:'Hydrogen',D:'Nitrogen'},answer:'C',explanation:'Hydrogen gas is released.'},
+      {id:'B7',team:'boys',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Which part of the eye regulates the size of the pupil?',options:{A:'Retina',B:'Pupil',C:'Iris',D:'Optic nerve'},answer:'C',explanation:'The iris controls the pupil size.'},
+      {id:'B8',team:'boys',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Which acid builds up in muscles during vigorous sprinting?',options:{A:'Hydrochloric acid',B:'Acetic acid',C:'Lactic acid',D:'Citric acid'},answer:'C',explanation:'Lactic acid accumulates during anaerobic respiration.'},
+      {id:'B9',team:'boys',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:"Which movement began with Gandhi's Dandi March in 1930?",options:{A:'Non-Cooperation Movement',B:'Quit India Movement',C:'Civil Disobedience Movement',D:'Khilafat Movement'},answer:'C',explanation:'The Dandi March launched the Civil Disobedience Movement.'},
+      {id:'B10',team:'boys',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:"What is a commercial bank's main source of income?",options:{A:'Printing currency',B:'The interest spread',C:'Selling stationery',D:'Entry fees'},answer:'B',explanation:'Banks earn the difference between interest on loans and deposits.'}
+    ];
+
+    const GIRLS_QUESTIONS = [
+      {id:'G1',team:'girls',round:'Maths — NCERT Ne Dhokha De Diya',question:'Two triangles have exactly equal angles but different sizes. Are they similar or congruent?',options:{A:'Congruent',B:'Similar',C:'Perpendicular',D:'Parallel'},answer:'B',explanation:'Triangles with equal angles are similar.'},
+      {id:'G2',team:'girls',round:'Maths — NCERT Ne Dhokha De Diya',question:'A fair coin is tossed once. What is the probability of getting heads?',options:{A:'1/4',B:'1/3',C:'1/2',D:'1'},answer:'C',explanation:'There is one favorable outcome out of two possible outcomes.'},
+      {id:'G3',team:'girls',round:'Maths — NCERT Ne Dhokha De Diya',question:'If sin θ = 1/2 for an acute angle θ, what is θ?',options:{A:'45°',B:'60°',C:'30°',D:'90°'},answer:'C',explanation:'sin 30° equals 1/2.'},
+      {id:'G4',team:'girls',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Which acid is present in the human stomach?',options:{A:'Sulphuric acid',B:'Hydrochloric acid (HCl)',C:'Nitric acid',D:'Tartaric acid'},answer:'B',explanation:'The stomach contains hydrochloric acid.'},
+      {id:'G5',team:'girls',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'What is the main energy conversion in a filament bulb?',options:{A:'Light to electrical',B:'Heat to chemical',C:'Electrical to light and heat',D:'Sound to electrical'},answer:'C',explanation:'The bulb converts electrical energy into light and heat.'},
+      {id:'G6',team:'girls',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Which process gradually damages metals in the presence of air and moisture?',options:{A:'Displacement',B:'Neutralisation',C:'Corrosion',D:'Precipitation'},answer:'C',explanation:'Corrosion is the gradual oxidation of metals.'},
+      {id:'G7',team:'girls',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:'Which crop needs high temperature, high humidity, and heavy rainfall?',options:{A:'Wheat',B:'Rice (paddy)',C:'Gram',D:'Mustard'},answer:'B',explanation:'Rice is a Kharif crop that needs high moisture.'},
+      {id:'G8',team:'girls',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:"Which country's power-sharing model is famous for balancing Dutch, French, and German speakers?",options:{A:'Sri Lanka',B:'Belgium',C:'Nepal',D:'Brazil'},answer:'B',explanation:'Belgium uses a detailed power-sharing arrangement.'},
+      {id:'G9',team:'girls',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:'Which of these is a renewable resource?',options:{A:'Coal',B:'Petroleum',C:'Solar energy',D:'Natural gas'},answer:'C',explanation:'Solar energy is replenished naturally.'},
+      {id:'G10',team:'girls',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:'In 1857, which cartridge rumor sparked anger among Indian sepoys?',options:{A:'Expired biscuits',B:'Greased cartridges',C:'Heavy helmets',D:'Wet gunpowder'},answer:'B',explanation:'The Enfield rifle cartridge controversy was one major cause.'}
+    ];
+
+    const ALL_ALTERNATING = [];
+    for (let i = 0; i < 10; i++) ALL_ALTERNATING.push(BOYS_QUESTIONS[i], GIRLS_QUESTIONS[i]);
+
+    let state = { mode:'all', currentIndex:0, scores:{boys:0,girls:0}, answers:{}, showingResults:false };
+    function getActiveList() { return state.mode === 'boys' ? BOYS_QUESTIONS : state.mode === 'girls' ? GIRLS_QUESTIONS : ALL_ALTERNATING; }
+    function adjustScore(team, delta) { state.scores[team] += delta; renderScores(); }
+    function renderScores() { document.getElementById('scoreBoys').textContent = state.scores.boys; document.getElementById('scoreGirls').textContent = state.scores.girls; }
+    function setMode(mode) { state.mode = mode; state.currentIndex = 0; state.showingResults = false; renderModeTabs(); renderQuestion(); }
+    function renderModeTabs() {
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        if (btn.dataset.mode === state.mode) btn.className = 'mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-red-600 text-white';
+        else btn.className = 'mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-neutral-400';
+      });
+    }
+    function renderQuestion() {
+      const list = getActiveList();
+      const quizCard = document.getElementById('quizContainer');
+      const results = document.getElementById('resultsBanner');
+      const progress = document.getElementById('progressWrapper');
+      if (state.showingResults) { quizCard.classList.add('hidden'); progress.classList.add('hidden'); renderResults(); results.classList.remove('hidden'); return; }
+      results.classList.add('hidden'); quizCard.classList.remove('hidden'); progress.classList.remove('hidden');
+      const q = list[state.currentIndex];
+      const record = state.answers[q.id] || {selected:null,revealed:false};
+      const locked = record.selected !== null || record.revealed;
+      const pct = Math.round(((state.currentIndex + 1) / list.length) * 100);
+      document.getElementById('progressLabel').textContent = `Question ${state.currentIndex + 1} of ${list.length}`;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('roundBadge').textContent = q.round;
+      const teamBadge = document.getElementById('teamBadge');
+      teamBadge.textContent = q.team === 'boys' ? 'TEAM BOYS' : 'TEAM GIRLS';
+      teamBadge.className = q.team === 'boys'
+        ? 'inline-flex items-center px-3 py-1 rounded-full text-xs font-black uppercase bg-red-600 text-white'
+        : 'inline-flex items-center px-3 py-1 rounded-full text-xs font-black uppercase bg-white text-neutral-950';
+      document.getElementById('qMeta').textContent = `Question ${state.currentIndex + 1} • ${q.id}`;
+      document.getElementById('questionText').textContent = q.question;
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = '';
+      ['A','B','C','D'].forEach(letter => {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.disabled = locked;
+        let classes = 'option-btn w-full text-left p-3.5 rounded-xl border flex items-start gap-3 font-medium text-sm sm:text-base ';
+        if (locked) {
+          if (letter === q.answer) classes += 'bg-emerald-950/50 border-emerald-500 text-emerald-100';
+          else if (letter === record.selected) classes += 'bg-red-950/60 border-red-500 text-red-100';
+          else classes += 'bg-[#0a0a0a] border-neutral-800/80 text-neutral-500';
+        } else classes += 'bg-[#0a0a0a] border-neutral-800 text-neutral-100';
+        btn.className = classes;
+        const badge = locked && letter === q.answer ? 'bg-emerald-500 text-black' : locked && letter === record.selected ? 'bg-red-500 text-white' : 'bg-neutral-800 text-neutral-300';
+        btn.innerHTML = `<span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black ${badge}">${letter}</span><span class="leading-snug pt-0.5">${q.options[letter]}</span>`;
+        btn.onclick = () => selectOption(q.id, letter);
+        container.appendChild(btn);
+      });
+      const exp = document.getElementById('explanationBox');
+      if (locked) {
+        exp.classList.remove('hidden');
+        const header = document.getElementById('feedbackHeader');
+        if (record.selected === q.answer) { header.textContent = `✓ Correct! Option ${q.answer}`; header.className = 'text-xs font-black uppercase tracking-wider mb-1 text-emerald-400'; }
+        else if (record.selected) { header.textContent = `✗ Wrong! Correct answer is ${q.answer}`; header.className = 'text-xs font-black uppercase tracking-wider mb-1 text-red-400'; }
+        else { header.textContent = `Answer Revealed — Option ${q.answer}`; header.className = 'text-xs font-black uppercase tracking-wider mb-1 text-red-400'; }
+        document.getElementById('explanationText').textContent = q.explanation;
+      } else exp.classList.add('hidden');
+      document.getElementById('prevBtn').disabled = state.currentIndex === 0;
+      const reveal = document.getElementById('revealBtn'); reveal.disabled = locked;
+      document.getElementById('nextBtn').textContent = state.currentIndex === list.length - 1 ? 'Finish Quiz →' : 'Next →';
+    }
+    function selectOption(id, letter) { if (state.answers[id]?.selected || state.answers[id]?.revealed) return; state.answers[id] = {selected:letter,revealed:false}; renderQuestion(); }
+    function revealAnswer() { const q = getActiveList()[state.currentIndex]; if (state.answers[q.id]?.selected || state.answers[q.id]?.revealed) return; state.answers[q.id] = {selected:null,revealed:true}; renderQuestion(); }
+    function navigate(step) {
+      const list = getActiveList(); const target = state.currentIndex + step;
+      if (target < 0) return;
+      if (target >= list.length) { state.showingResults = true; renderQuestion(); return; }
+      state.currentIndex = target; renderQuestion();
+    }
+    function renderResults() {
+      document.getElementById('finalBoys').textContent = state.scores.boys;
+      document.getElementById('finalGirls').textContent = state.scores.girls;
+      const title = document.getElementById('winnerTitle');
+      if (state.scores.boys > state.scores.girls) title.textContent = 'TEAM BOYS WIN!';
+      else if (state.scores.girls > state.scores.boys) title.textContent = 'TEAM GIRLS WIN!';
+      else title.textContent = "IT'S A TIE!";
+    }
+    function reviewQuestions() { state.showingResults = false; state.currentIndex = 0; renderQuestion(); }
+    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function confirmReset() { closeResetModal(); resetQuiz(); }
+    function resetQuiz() { state.scores = {boys:0,girls:0}; state.answers = {}; state.currentIndex = 0; state.showingResults = false; renderScores(); renderQuestion(); }
+    document.getElementById('resetBtn').onclick = openResetModal;
+    renderScores(); renderModeTabs(); renderQuestion();
+  </script>
+</body>
+</html>
