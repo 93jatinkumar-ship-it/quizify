@@ -3,271 +3,529 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Innovation Classes X Quizify</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#e11d48" />
+  <title>Innovation Class — Quizify Girls vs Boys</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: 'Inter', sans-serif; background: #0a0a0a; color: #f5f5f5; }
-    .quiz-card { background: #141414; border: 1px solid #262626; }
-    .option-btn { transition: all .18s ease; }
-    .option-btn:not(:disabled):hover { border-color: #ef4444; background: #1f1414; transform: translateY(-1px); }
-    body[data-theme="rainbow"] [class~="bg-red-600"],
-    body[data-theme="rainbow"] [class~="bg-red-500"],
-    body[data-theme="rainbow"] [class~="hover:bg-red-500"]:hover {
-      background-color: #7c3aed;
-      background-image: linear-gradient(105deg, #f43f5e, #f59e0b, #22c55e, #06b6d4, #6366f1, #d946ef);
-      background-size: 200% 100%;
+    :root {
+      --bg: #070305;
+      --surface: #120609;
+      --card: #18090d;
+      --border: #3d141e;
+      --red-primary: #e11d48;
+      --red-glow: #ff2e5b;
+      --red-dark: #881337;
+      --text-main: #fff1f2;
+      --text-muted: #d6a2ad;
+      --ok-border: #ff4d6d;
+      --ok-bg: #2b0a14;
+      --bad-border: #7f1d1d;
+      --bad-bg: #1d070a;
     }
-    body[data-theme="rainbow"] [class~="bg-red-600/15"] { background-color: rgb(124 58 237 / 0.15); }
-    body[data-theme="rainbow"] [class~="bg-red-600/15"]:hover { background-color: rgb(124 58 237 / 0.3); }
-    body[data-theme="rainbow"] [class~="border-red-500"],
-    body[data-theme="rainbow"] [class~="border-red-600"],
-    body[data-theme="rainbow"] [class~="border-red-600/40"],
-    body[data-theme="rainbow"] [class~="border-red-600/50"] { border-color: #a855f7; }
-    body[data-theme="rainbow"] [class~="text-red-500"],
-    body[data-theme="rainbow"] [class~="text-red-400"] { color: #e879f9; }
-    body[data-theme="rainbow"] [class~="text-red-300"] { color: #f0abfc; }
-    body[data-theme="rainbow"] [class~="text-rose-300"] { color: #67e8f9; }
-    body[data-theme="rainbow"] [class~="bg-red-600/20"] { background-color: rgb(124 58 237 / 0.2); }
-    body[data-theme="rainbow"] .quiz-card.border-red-600\/30 { border-color: rgb(168 85 247 / 0.3); }
+    body[data-theme="rainbow"] {
+      --red-primary: #8b5cf6;
+      --red-glow: #e879f9;
+      --red-dark: #5b21b6;
+      --border: #482b62;
+      --text-muted: #d8b4fe;
+      --ok-border: #22d3ee;
+      --ok-bg: #102b35;
+      --bad-border: #a855f7;
+      --bad-bg: #241138;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #24070e 0%, var(--bg) 58%);
+      color: var(--text-main);
+      padding: 16px;
+      overflow-x: hidden;
+    }
+    body[data-theme="rainbow"] { background: radial-gradient(circle at top, #211335 0%, var(--bg) 58%); }
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+    .wrap { max-width: 860px; margin: 0 auto; position: relative; z-index: 2; }
+    header {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: linear-gradient(135deg, #21070d, #0f0508); border: 1.5px solid var(--red-primary);
+      border-radius: 16px; padding: 16px 20px; margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(225, 29, 72, .18);
+    }
+    body[data-theme="rainbow"] header { background: linear-gradient(135deg, #211335, #0f0815); }
+    .brand-badge {
+      display: inline-block; font-size: .74rem; font-weight: 800; letter-spacing: .08em;
+      text-transform: uppercase; color: #ffccd5; background: var(--red-dark);
+      border: 1px solid var(--red-glow); padding: 4px 10px; border-radius: 999px; margin-bottom: 6px;
+    }
+    header h1 { margin: 0; font-size: clamp(1.2rem, 3.2vw, 1.6rem); font-weight: 900; letter-spacing: -.02em; }
+    .header-actions, .controls-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      font: 700 .88rem "Inter", system-ui, sans-serif; color: var(--text-main); background: #1f0a10;
+      border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 14px; cursor: pointer;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    body[data-theme="rainbow"] button { background-color: #1b1026; }
+    button:hover:not(:disabled) { border-color: var(--red-glow); transform: translateY(-1px); }
+    button:disabled { opacity: .75; cursor: default; }
+    button.primary, .btn-start {
+      background: linear-gradient(135deg, var(--red-primary), var(--red-glow)); border-color: var(--red-glow);
+      color: #090305; font-weight: 800; box-shadow: 0 6px 20px rgba(225, 29, 72, .32);
+    }
+    .header-link { color: var(--text-muted); font-size: .78rem; font-weight: 700; text-decoration: none; }
+    .header-link:hover { color: var(--text-main); }
+    .hero-showcase { display: flex; align-items: center; justify-content: center; gap: 20px; max-width: 680px; margin: 0 auto 14px; text-align: left; flex-wrap: wrap; }
+    .hero-photo-wrap {
+      display: inline-flex; align-items: center; justify-content: center; width: 176px; height: 176px;
+      padding: 5px; border-radius: 50%; background: linear-gradient(135deg, var(--red-primary), var(--red-glow), var(--red-dark));
+      box-shadow: 0 12px 32px rgba(225, 29, 72, .45); overflow: hidden; flex-shrink: 0;
+    }
+    .hero-photo { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 18%; background: var(--card); }
+    .new-year-thought {
+      flex: 1 1 280px; background: linear-gradient(145deg, #22070e, #120509);
+      border: 1.5px solid var(--red-primary); border-left: 4px solid var(--red-glow);
+      border-radius: 16px; padding: 16px 18px; box-shadow: 0 10px 24px rgba(225, 29, 72, .16);
+    }
+    body[data-theme="rainbow"] .new-year-thought { background: linear-gradient(145deg, #211335, #120a19); }
+    .thought-label { display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--red-glow); margin-bottom: 6px; }
+    .new-year-thought blockquote { margin: 0 0 8px; font-size: .96rem; font-weight: 600; line-height: 1.5; }
+    .thought-author { font-size: .78rem; color: var(--text-muted); font-weight: 700; }
+    .start-card {
+      text-align: center; background: linear-gradient(160deg, #240810 0%, #0d0608 55%, #1c070c 100%);
+      border: 2px solid var(--red-primary); border-radius: 20px; padding: 26px 22px;
+      box-shadow: 0 18px 46px rgba(225, 29, 72, .25);
+    }
+    body[data-theme="rainbow"] .start-card { background: linear-gradient(160deg, #211335 0%, #0d0812 55%, #1a0d26 100%); }
+    .start-title { font-size: clamp(1.4rem, 4vw, 2.05rem); font-weight: 900; color: var(--red-glow); margin: 8px 0; text-shadow: 0 0 22px rgba(255, 46, 91, .45); line-height: 1.2; }
+    .start-sub { color: var(--text-muted); font-size: .92rem; max-width: 540px; margin: 0 auto 18px; }
+    .rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; max-width: 680px; margin: 0 auto 18px; text-align: left; }
+    .rule-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; font-size: .85rem; }
+    .rule-item strong { display: block; color: var(--red-glow); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 3px; }
+    .team-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; margin: 0 auto 20px; text-align: left; }
+    .team-input-group label { display: block; font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .team-input-group input { width: 100%; font: 600 .94rem "Inter", system-ui, sans-serif; color: var(--text-main); background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; outline: none; }
+    .team-input-group input:focus { border-color: var(--red-glow); box-shadow: 0 0 0 2px rgba(255, 46, 91, .25); }
+    .btn-start { font-size: 1.08rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; padding: 15px 38px; border-radius: 14px; }
+    .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center; margin-bottom: 14px; }
+    .team-box { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 12px; text-align: center; transition: border-color .2s ease, box-shadow .2s ease; }
+    .team-box.active { border-color: var(--red-glow); box-shadow: 0 0 0 1px var(--red-glow), 0 8px 24px rgba(225, 29, 72, .25); background: linear-gradient(180deg, #270a12, var(--card)); }
+    body[data-theme="rainbow"] .team-box.active { background: linear-gradient(180deg, #301847, var(--card)); }
+    .team-label { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+    .score { font-size: 2.1rem; font-weight: 900; color: var(--red-glow); line-height: 1.1; margin: 4px 0; }
+    .turn-pill { display: inline-block; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; padding: 3px 9px; border-radius: 999px; background: var(--red-primary); color: #090305; opacity: 0; transition: opacity .2s ease; }
+    .team-box.active .turn-pill { opacity: 1; }
+    .vs-badge { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 50%; background: #1a070c; border: 2px solid var(--red-primary); font-weight: 900; font-size: 1.05rem; color: var(--red-glow); box-shadow: 0 0 20px rgba(225, 29, 72, .22); }
+    .vs-sub { font-size: .68rem; color: var(--text-muted); font-weight: 700; }
+    .controls-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 14px 36px rgba(0, 0, 0, .55); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .tag { font-size: .76rem; font-weight: 800; letter-spacing: .04em; padding: 5px 11px; border-radius: 999px; background: #2b0b13; border: 1px solid var(--red-primary); color: #ffe4e6; }
+    .tag.solid { background: var(--red-primary); color: #090305; }
+    .timer-box { font-size: .92rem; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: #22080f; border: 1.5px solid var(--border); }
+    .timer-box.urgent { border-color: var(--red-glow); color: var(--red-glow); animation: pulse .65s infinite alternate; }
+    @keyframes pulse { to { transform: scale(1.06); } }
+    .timer-track { width: 100%; height: 6px; background: #2a0c14; border-radius: 999px; overflow: hidden; margin-bottom: 18px; }
+    .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--red-dark), var(--red-glow)); transition: width .25s linear; }
+    .q-text { font-size: clamp(1.08rem, 2.8vw, 1.32rem); font-weight: 700; line-height: 1.48; margin: 0 0 18px; }
+    .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .opt { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; padding: 13px 14px; background: #14060a; border: 1.5px solid var(--border); border-radius: 12px; font-size: .96rem; font-weight: 600; }
+    .opt-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: #2c0c15; border: 1px solid var(--red-primary); color: var(--red-glow); font-weight: 800; font-size: .85rem; }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok-border); box-shadow: 0 0 0 1px var(--ok-border), 0 0 18px rgba(255, 46, 91, .35); }
+    .opt.correct .opt-letter { background: var(--red-glow); color: #090305; }
+    .opt.wrong { background: var(--bad-bg); border-color: var(--bad-border); opacity: .72; }
+    .explain { display: none; margin-top: 16px; padding: 14px 16px; background: #22080f; border-left: 4px solid var(--red-glow); border-radius: 10px; line-height: 1.45; font-size: .95rem; }
+    .explain strong { display: block; margin-bottom: 4px; color: var(--red-glow); font-size: .98rem; }
+    .nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .progress { font-size: .88rem; font-weight: 700; color: var(--text-muted); }
+    .winner-card { display: none; text-align: center; background: linear-gradient(160deg, #280811 0%, #100508 60%, #1e070d 100%); border: 2px solid var(--red-glow); border-radius: 20px; padding: 36px 24px; box-shadow: 0 18px 46px rgba(225, 29, 72, .3); }
+    .winner-card h2 { font-size: clamp(1.7rem, 4.5vw, 2.5rem); font-weight: 900; color: var(--red-glow); margin: 8px 0; text-shadow: 0 0 24px rgba(255, 46, 91, .45); }
+    .final-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 440px; margin: 22px auto; }
+    .final-box { background: #14060a; border: 1.5px solid var(--border); border-radius: 14px; padding: 16px; }
+    .final-box .num { font-size: 2.3rem; font-weight: 900; color: var(--red-glow); }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(5, 2, 3, .85); backdrop-filter: blur(4px); z-index: 40; padding: 16px; align-items: center; justify-content: center; }
+    .modal { width: 100%; max-width: 580px; max-height: 90vh; overflow-y: auto; background: #16070b; border: 2px solid var(--red-primary); border-radius: 18px; padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, .8); }
+    .modal h3 { margin: 0 0 12px; color: var(--red-glow); font-size: 1.25rem; }
+    .tb-item { background: #210910; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; line-height: 1.5; font-size: .94rem; }
+    @media (max-width: 540px) {
+      .team-inputs { grid-template-columns: 1fr; }
+      .scoreboard { grid-template-columns: 1fr; }
+      .vs-badge { margin: 0 auto; width: 58px; height: 58px; }
+      .card { padding: 16px; }
+    }
   </style>
 </head>
-<body data-theme="classic" class="min-h-screen flex flex-col">
-  <div class="w-full max-w-3xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 flex flex-col gap-4 sm:gap-5">
-    <header class="text-center py-3 sm:py-4 px-4 rounded-2xl quiz-card border-red-600/30 shadow-lg shadow-red-950/20">
-      <img src="./innovation-classes-x-quizify.png" alt="Innovation Classes X Quizify" class="w-full max-h-72 object-contain rounded-xl mx-auto mb-4 border border-red-600/20" />
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/15 border border-red-600/40 text-red-400 text-xs font-bold uppercase mb-2">
-        <span>Class 10 Edition</span><span>•</span><span>2027 Special</span>
+<body data-theme="classic">
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand-badge">🎉 Innovation Class</div>
+        <h1>Quizify — Girls vs Boys</h1>
+        <a class="header-link" href="./index.html">← Back to Quizify Home</a>
       </div>
-      <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
-        INNOVATION CLASSES <span class="text-red-500">X</span> QUIZIFY
-      </h1>
-      <a href="./index.html" class="inline-block mt-3 text-xs font-bold text-neutral-300 hover:text-white">← Back to Quizify</a>
+      <div class="header-actions">
+        <button id="btn-sound" type="button" onclick="toggleSound()">🔊 Sound: ON</button>
+        <button type="button" onclick="openTieBreaker()">⚡ Tie-Breakers</button>
+      </div>
     </header>
 
-    <section class="quiz-card rounded-2xl p-3 sm:p-4 shadow-md">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-xs font-bold uppercase tracking-widest text-neutral-400 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-red-500"></span>Live Scoreboard
-        </h2>
-        <button id="resetBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-red-600 text-neutral-200 border border-neutral-700">Reset Quiz</button>
+    <section class="scoreboard" id="scoreboard" aria-label="Live Scoreboard" style="display:none;">
+      <div class="team-box active" id="box-girls">
+        <div class="team-label" id="label-girls">Team Girls (G1–G10)</div>
+        <div class="score" id="score-girls">0</div>
+        <div class="turn-pill">Your Turn</div>
       </div>
-      <div class="grid grid-cols-2 gap-3">
-        <div class="rounded-xl bg-[#0a0a0a] border border-neutral-800 p-3 flex flex-col items-center">
-          <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-red-400">Team Boys</span>
-          <div id="scoreBoys" class="text-3xl sm:text-4xl font-black text-white my-1 tabular-nums">0</div>
-          <div class="flex flex-wrap justify-center gap-1.5 mt-1 w-full">
-            <button type="button" onclick="adjustScore('boys',10)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-red-600 hover:bg-red-500 text-white">+10</button>
-            <button type="button" onclick="adjustScore('boys',5)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-neutral-800 text-red-300 border border-red-600/30">+5</button>
-            <button type="button" onclick="adjustScore('boys',-5)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-neutral-900 text-neutral-400 border border-neutral-700">-5</button>
-          </div>
-        </div>
-        <div class="rounded-xl bg-[#0a0a0a] border border-neutral-800 p-3 flex flex-col items-center">
-          <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-rose-300">Team Girls</span>
-          <div id="scoreGirls" class="text-3xl sm:text-4xl font-black text-white my-1 tabular-nums">0</div>
-          <div class="flex flex-wrap justify-center gap-1.5 mt-1 w-full">
-            <button type="button" onclick="adjustScore('girls',10)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-red-600 hover:bg-red-500 text-white">+10</button>
-            <button type="button" onclick="adjustScore('girls',5)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-neutral-800 text-red-300 border border-red-600/30">+5</button>
-            <button type="button" onclick="adjustScore('girls',-5)" class="flex-1 min-w-[44px] py-1.5 px-2 text-xs font-bold rounded-lg bg-neutral-900 text-neutral-400 border border-neutral-700">-5</button>
-          </div>
-        </div>
+      <div class="vs-badge"><span>VS</span><span class="vs-sub" id="round-counter">Q1 / 20</span></div>
+      <div class="team-box" id="box-boys">
+        <div class="team-label" id="label-boys">Team Boys (B1–B10)</div>
+        <div class="score" id="score-boys">0</div>
+        <div class="turn-pill">Your Turn</div>
       </div>
     </section>
 
-    <nav aria-label="Quiz Filter Mode" class="grid grid-cols-3 gap-2 bg-[#141414] p-1.5 rounded-2xl border border-neutral-800">
-      <button type="button" data-mode="all" onclick="setMode('all')" class="mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold">All (Alternate)</button>
-      <button type="button" data-mode="boys" onclick="setMode('boys')" class="mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold">Team Boys (10)</button>
-      <button type="button" data-mode="girls" onclick="setMode('girls')" class="mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold">Team Girls (10)</button>
-    </nav>
-
-    <div id="progressWrapper" class="w-full">
-      <div class="flex justify-between text-xs text-neutral-400 font-medium mb-1.5 px-1">
-        <span id="progressLabel">Question 1 of 20</span><span id="progressPercent">5%</span>
+    <div class="controls-bar" id="controls-bar" style="display:none;">
+      <div class="controls-group">
+        <button id="btn-timer-toggle" type="button" onclick="toggleTimerPause()">⏸ Pause Timer</button>
+        <button type="button" onclick="showWinnerScreen()">🏆 Finish &amp; Show Winner</button>
       </div>
-      <div class="w-full h-2 bg-neutral-900 rounded-full overflow-hidden border border-neutral-800">
-        <div id="progressBar" class="h-full bg-gradient-to-r from-red-700 to-red-500" style="width:5%"></div>
-      </div>
+      <button type="button" onclick="resetGame()">↻ Reset Game</button>
     </div>
 
-    <main id="quizContainer" class="quiz-card rounded-2xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span id="roundBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-red-600/15 text-red-400 border border-red-600/40"></span>
-        <span id="teamBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black uppercase bg-red-600 text-white"></span>
+    <section class="start-card" id="start-screen" aria-label="Welcome Screen">
+      <div class="hero-showcase">
+        <div class="hero-photo-wrap">
+          <img src="./innovation-classes-x-quizify.png" alt="Innovation Class New Year portrait" class="hero-photo" />
+        </div>
+        <aside class="new-year-thought" aria-label="New Year Thought">
+          <span class="thought-label">✨ New Year Thought</span>
+          <blockquote>“Every New Year is a blank canvas—carry the lessons of yesterday, the courage of today, and the belief that your best chapter is yet to be written.”</blockquote>
+          <div class="thought-author">— Innovation Class</div>
+        </aside>
       </div>
-      <div class="space-y-1.5">
-        <div id="qMeta" class="text-xs font-bold uppercase tracking-widest text-neutral-500"></div>
-        <h2 id="questionText" class="text-lg sm:text-xl font-bold text-white leading-snug"></h2>
+      <div class="brand-badge">🎉 Innovation Class</div>
+      <h2 class="start-title">Innovation Class Quizify — Girls vs Boys</h2>
+      <p class="start-sub">Get ready for the ultimate battle of Bollywood, memes, riddles, and tuition logic! Customize your team names below and hit start when both teams are ready.</p>
+      <div class="rules-grid">
+        <div class="rule-item"><strong>📋 20 Questions</strong>Alternating turns from G1–G10 (Girls) &amp; B1–B10 (Boys).</div>
+        <div class="rule-item"><strong>⏱ 30s Timer</strong>Countdown per question with pause &amp; urgent alert sound.</div>
+        <div class="rule-item"><strong>⚡ Instant Reveal</strong>Locks answer immediately &amp; shows the explanation.</div>
+        <div class="rule-item"><strong>🏆 Tie-Breakers</strong>Bonus TB1–TB2 questions ready if scores end tied!</div>
       </div>
-      <div id="optionsContainer" class="grid grid-cols-1 gap-2.5 mt-1"></div>
-      <div id="explanationBox" class="hidden rounded-xl p-4 bg-[#0a0a0a] border border-red-600/40">
-        <div id="feedbackHeader" class="text-xs font-black uppercase tracking-wider mb-1 text-red-400"></div>
-        <p id="explanationText" class="text-sm text-neutral-200 leading-relaxed"></p>
+      <div class="team-inputs">
+        <div class="team-input-group">
+          <label for="input-girls">Girls Team Name (Optional)</label>
+          <input type="text" id="input-girls" placeholder="Team Girls" maxlength="24" />
+        </div>
+        <div class="team-input-group">
+          <label for="input-boys">Boys Team Name (Optional)</label>
+          <input type="text" id="input-boys" placeholder="Team Boys" maxlength="24" />
+        </div>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-neutral-800">
-        <button id="prevBtn" type="button" onclick="navigate(-1)" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-neutral-900 text-neutral-200 border border-neutral-700 disabled:opacity-40">← Prev</button>
-        <button id="revealBtn" type="button" onclick="revealAnswer()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-red-600/15 text-red-400 border border-red-600/50">Reveal Answer</button>
-        <button id="nextBtn" type="button" onclick="navigate(1)" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-500 text-white">Next →</button>
+      <button class="btn-start" type="button" onclick="startQuiz()">▶ START QUIZ</button>
+    </section>
+
+    <main class="card" id="quiz-card" style="display:none;">
+      <div class="card-top">
+        <div class="meta">
+          <span class="tag solid" id="q-code">G1</span>
+          <span class="tag" id="q-team-tag">TEAM GIRLS</span>
+          <span class="tag" id="q-cat">Insta Meme 2026</span>
+        </div>
+        <div class="timer-box" id="timer-box">⏱ 30s</div>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+      <p class="q-text" id="q-text"></p>
+      <div class="opts" id="opts"></div>
+      <div class="explain" id="explain"></div>
+      <div class="nav">
+        <button type="button" onclick="prevQuestion()">← Previous</button>
+        <span class="progress" id="progress-text">Question 1 of 20</span>
+        <button class="primary" id="btn-next" type="button" onclick="nextQuestion()">Next Turn →</button>
       </div>
     </main>
 
-    <section id="resultsBanner" class="hidden quiz-card rounded-2xl p-6 sm:p-8 text-center border-red-500/50">
-      <p class="text-xs font-bold uppercase tracking-widest text-red-400 mb-1">Final Results</p>
-      <h2 id="winnerTitle" class="text-3xl sm:text-4xl font-black text-white mb-2"></h2>
-      <p id="winnerSubtext" class="text-sm sm:text-base text-neutral-300 mb-6">Next year pakka top karunga!</p>
-      <div class="grid grid-cols-2 gap-3 max-w-sm mx-auto mb-6">
-        <div class="rounded-xl bg-[#0a0a0a] border border-neutral-800 p-3"><div class="text-xs font-bold text-red-400">TEAM BOYS</div><div id="finalBoys" class="text-3xl font-black">0</div></div>
-        <div class="rounded-xl bg-[#0a0a0a] border border-neutral-800 p-3"><div class="text-xs font-bold text-rose-300">TEAM GIRLS</div><div id="finalGirls" class="text-3xl font-black">0</div></div>
+    <section class="winner-card" id="winner-card">
+      <div class="brand-badge">Final Results</div>
+      <h2 id="winner-title">🏆 Champions!</h2>
+      <p id="winner-sub" style="color:var(--text-muted);margin:0;">Innovation Class Quizify!</p>
+      <div class="final-scores">
+        <div class="final-box"><div class="team-label" id="final-label-girls">Team Girls</div><div class="num" id="final-girls">0</div></div>
+        <div class="final-box"><div class="team-label" id="final-label-boys">Team Boys</div><div class="num" id="final-boys">0</div></div>
       </div>
-      <div class="flex flex-wrap justify-center gap-3">
-        <button type="button" onclick="reviewQuestions()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-neutral-800 text-white">Review Questions</button>
-        <button type="button" onclick="resetQuiz()" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-red-600 text-white">Play Again</button>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="primary" type="button" onclick="resetGame()">↻ Play Again</button>
+        <button type="button" onclick="openTieBreaker()">⚡ Open Tie-Breakers</button>
       </div>
     </section>
   </div>
 
-  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="quiz-card rounded-2xl max-w-sm w-full p-5 border-red-600/40 text-center">
-      <h3 class="text-lg font-black text-white mb-1">Reset Quiz?</h3>
-      <p class="text-sm text-neutral-400 mb-5">This will clear both team scores and all selected answers.</p>
-      <div class="flex gap-2.5 justify-center">
-        <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-neutral-800 text-neutral-200">Cancel</button>
-        <button type="button" onclick="confirmReset()" class="flex-1 py-2.5 rounded-xl text-sm font-bold bg-red-600 text-white">Yes, Reset</button>
-      </div>
+  <div class="modal-backdrop" id="tb-modal" onclick="if(event.target===this) closeTieBreaker()">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tb-title">
+      <h3 id="tb-title">Bonus Tie-Breaker Questions (TB1–TB2)</h3>
+      <div class="tb-item"><strong>TB1 (Rapid Fire):</strong> In <em>Sholay</em>, how many times does Gabbar Singh say “Kitne aadmi the?”<br /><span style="color:var(--red-glow);font-weight:800;">Answer: 3 times!</span> (Whoever yells closer or faster wins.)</div>
+      <div class="tb-item"><strong>TB2 (Funny Tuition Dare-Q):</strong> If a student finishes studying 1 page in 10 minutes, how long does it take to finish the entire syllabus the night before an exam?<br /><span style="color:var(--red-glow);font-weight:800;">Answer: 5 minutes of panic + 1 hour of Instagram Reels + praying for easy questions!</span> (Let both teams cheer &amp; award a fun bonus clap point!)</div>
+      <button class="primary" type="button" onclick="closeTieBreaker()" style="width:100%;">Close</button>
     </div>
   </div>
 
   <script>
-    const QUIZIFY_STORAGE_KEY = 'quizify_mobile_app_state_v1';
+    const QUIZIFY_STORAGE_KEY = "quizify_mobile_app_state_v1";
     function applyQuizifyTheme() {
       try {
-        const saved = JSON.parse(localStorage.getItem(QUIZIFY_STORAGE_KEY) || '{}');
-        document.body.dataset.theme = saved.theme === 'rainbow' ? 'rainbow' : 'classic';
+        const saved = JSON.parse(localStorage.getItem(QUIZIFY_STORAGE_KEY) || "{}");
+        document.body.dataset.theme = saved.theme === "rainbow" ? "rainbow" : "classic";
       } catch (error) {
-        console.error('Could not load Quizify theme preference:', error);
-        document.body.dataset.theme = 'classic';
+        console.error("Could not load Quizify theme preference:", error);
+        document.body.dataset.theme = "classic";
       }
     }
-    window.addEventListener('storage', event => {
+    window.addEventListener("storage", event => {
       if (event.key === QUIZIFY_STORAGE_KEY || event.key === null) applyQuizifyTheme();
     });
 
-    const BOYS_QUESTIONS = [
-      {id:'B1',team:'boys',round:'Maths — NCERT Ne Dhokha De Diya',question:'Your AP starts at a = 5 and jumps by d = 3 every term—basically how fast your confidence drops during pre-boards. What is the 5th term?',options:{A:'14',B:'17',C:'20',D:'15'},answer:'B',explanation:'5 + 4 × 3 = 17; memorizing one formula is cheaper than crying later.'},
-      {id:'B2',team:'boys',round:'Maths — NCERT Ne Dhokha De Diya',question:'You buy x pens and y notebooks and somehow still have zero notes. If 2x + 3y = 12 and x = 3, what is y?',options:{A:'1',B:'3',C:'2',D:'4'},answer:'C',explanation:'2(3) + 3y = 12 → 3y = 6 → y = 2.'},
-      {id:'B3',team:'boys',round:'Maths — NCERT Ne Dhokha De Diya',question:'A quadratic equation has discriminant D = 0. How many real and equal roots does it have?',options:{A:'0 real roots',B:'1 imaginary root',C:'2 equal real roots',D:'2 distinct real roots'},answer:'C',explanation:'A zero discriminant gives two equal real roots.'},
-      {id:'B4',team:'boys',round:'Maths — NCERT Ne Dhokha De Diya',question:'The mean of 5 test scores is 16, and 4 of them are 15, 18, 14, 17. What was the 5th score?',options:{A:'15',B:'16',C:'18',D:'14'},answer:'B',explanation:'Total = 80; 80 minus 64 = 16.'},
-      {id:'B5',team:'boys',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Standing 1 m in front of a plane mirror, how far is your reflection from you?',options:{A:'0.5 m',B:'1 m',C:'2 m',D:'4 m'},answer:'C',explanation:'The image is 1 m behind the mirror, so the distance is 2 m.'},
-      {id:'B6',team:'boys',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Zinc reacts with dilute sulfuric acid. Which gas is released?',options:{A:'Oxygen',B:'Carbon dioxide',C:'Hydrogen',D:'Nitrogen'},answer:'C',explanation:'Hydrogen gas is released.'},
-      {id:'B7',team:'boys',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Which part of the eye regulates the size of the pupil?',options:{A:'Retina',B:'Pupil',C:'Iris',D:'Optic nerve'},answer:'C',explanation:'The iris controls the pupil size.'},
-      {id:'B8',team:'boys',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Which acid builds up in muscles during vigorous sprinting?',options:{A:'Hydrochloric acid',B:'Acetic acid',C:'Lactic acid',D:'Citric acid'},answer:'C',explanation:'Lactic acid accumulates during anaerobic respiration.'},
-      {id:'B9',team:'boys',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:"Which movement began with Gandhi's Dandi March in 1930?",options:{A:'Non-Cooperation Movement',B:'Quit India Movement',C:'Civil Disobedience Movement',D:'Khilafat Movement'},answer:'C',explanation:'The Dandi March launched the Civil Disobedience Movement.'},
-      {id:'B10',team:'boys',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:"What is a commercial bank's main source of income?",options:{A:'Printing currency',B:'The interest spread',C:'Selling stationery',D:'Entry fees'},answer:'B',explanation:'Banks earn the difference between interest on loans and deposits.'}
+    const GIRLS_QS = [
+      {id:"G1",team:"girls",cat:"Insta Meme 2026",q:"On Raj Shamani’s podcast in 2026, which actor went super viral saying: “Pehchaan. Money follows my brother!”?",opts:["Pankaj Tripathi","Ravi Kishan","Rajkummar Rao","Manoj Bajpayee"],ans:1,exp:"B. Ravi Kishan (viral 2026 podcast line)."},
+      {id:"G2",team:"girls",cat:"Bollywood 2025-26",q:"The viral chartbuster song “Gehra Hua” and “Shararat” belong to which Ranveer Singh blockbuster movie?",opts:["Rocky Aur Rani","Dhurandhar","Simmba 2","Singham Again"],ans:1,exp:"B. Dhurandhar."},
+      {id:"G3",team:"girls",cat:"TV & Insta Meme",q:"Which iconic TV character shocked Instagram in 2026 by using Gen-Z slang like “rizz”, “aura farming”, and “no cap bro” in a scene?",opts:["Daya Ben (TMKOC)","Kokila Ben","Anupamaa","Gopi Bahu"],ans:2,exp:"C. Anupamaa (Rupali Ganguly viral scene)."},
+      {id:"G4",team:"girls",cat:"Bollywood Song",q:"Complete the classic Bollywood lyric: “Badtameez dil, badtameez dil, maane na...” — which actor dances to this hit?",opts:["Ranveer Singh","Ranbir Kapoor","Varun Dhawan","Kartik Aaryan"],ans:1,exp:"B. Ranbir Kapoor (YJHD)."},
+      {id:"G5",team:"girls",cat:"Funny Riddle",q:"What gets wetter and wetter the more it dries?",opts:["A sponge","A towel","Ice cream","Your homework copy"],ans:1,exp:"B. A towel."},
+      {id:"G6",team:"girls",cat:"Insta Meme 2026",q:"On KBC 2026, Saif Ali Khan’s hilarious celebration (“This is why I came!”) went viral when he won a 2-year supply of what?",opts:["Maggi Noodles","Gowardhan Ghee","Chai Patti","Golgappe"],ans:1,exp:"B. Gowardhan Ghee (KBC viral moment)."},
+      {id:"G7",team:"girls",cat:"Bollywood 2025-26",q:"Which viral Haryanvi track became the first Haryanvi song to top Spotify India’s annual chart in 2026?",opts:["52 Gaj Ka Daman","Bairan","Teri Aakhya Ka Yo Kajal","Solid Body"],ans:1,exp:"B. Bairan (Spotify India #1, 2026)."},
+      {id:"G8",team:"girls",cat:"Funny Tuition Logic",q:"A rooster lays an egg right on top of a tuition centre roof. Which side does the egg roll down?",opts:["Left side","Right side","Neither — roosters don’t lay eggs!","Straight into the classroom"],ans:2,exp:"C. Neither — roosters don’t lay eggs!"},
+      {id:"G9",team:"girls",cat:"Bollywood Classic",q:"In the movie Jab We Met, what is Geet’s iconic self-love dialogue?",opts:["“Apna Time Aayega”","“Main apni favourite hoon!”","“Picture abhi baaki hai”","“All izz well”"],ans:1,exp:"B. “Main apni favourite hoon!”"},
+      {id:"G10",team:"girls",cat:"Funny Trick",q:"If there are 3 samosas on a plate and you take away 2, how many samosas do YOU have?",opts:["1 samosa","2 samosas","3 samosas","0 (your friend ate them)"],ans:1,exp:"B. 2 samosas (the ones YOU took!)"}
     ];
 
-    const GIRLS_QUESTIONS = [
-      {id:'G1',team:'girls',round:'Maths — NCERT Ne Dhokha De Diya',question:'Two triangles have exactly equal angles but different sizes. Are they similar or congruent?',options:{A:'Congruent',B:'Similar',C:'Perpendicular',D:'Parallel'},answer:'B',explanation:'Triangles with equal angles are similar.'},
-      {id:'G2',team:'girls',round:'Maths — NCERT Ne Dhokha De Diya',question:'A fair coin is tossed once. What is the probability of getting heads?',options:{A:'1/4',B:'1/3',C:'1/2',D:'1'},answer:'C',explanation:'There is one favorable outcome out of two possible outcomes.'},
-      {id:'G3',team:'girls',round:'Maths — NCERT Ne Dhokha De Diya',question:'If sin θ = 1/2 for an acute angle θ, what is θ?',options:{A:'45°',B:'60°',C:'30°',D:'90°'},answer:'C',explanation:'sin 30° equals 1/2.'},
-      {id:'G4',team:'girls',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Which acid is present in the human stomach?',options:{A:'Sulphuric acid',B:'Hydrochloric acid (HCl)',C:'Nitric acid',D:'Tartaric acid'},answer:'B',explanation:'The stomach contains hydrochloric acid.'},
-      {id:'G5',team:'girls',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'What is the main energy conversion in a filament bulb?',options:{A:'Light to electrical',B:'Heat to chemical',C:'Electrical to light and heat',D:'Sound to electrical'},answer:'C',explanation:'The bulb converts electrical energy into light and heat.'},
-      {id:'G6',team:'girls',round:'Science — Bhai, Ye Syllabus Mein Hai Kya?',question:'Which process gradually damages metals in the presence of air and moisture?',options:{A:'Displacement',B:'Neutralisation',C:'Corrosion',D:'Precipitation'},answer:'C',explanation:'Corrosion is the gradual oxidation of metals.'},
-      {id:'G7',team:'girls',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:'Which crop needs high temperature, high humidity, and heavy rainfall?',options:{A:'Wheat',B:'Rice (paddy)',C:'Gram',D:'Mustard'},answer:'B',explanation:'Rice is a Kharif crop that needs high moisture.'},
-      {id:'G8',team:'girls',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:"Which country's power-sharing model is famous for balancing Dutch, French, and German speakers?",options:{A:'Sri Lanka',B:'Belgium',C:'Nepal',D:'Brazil'},answer:'B',explanation:'Belgium uses a detailed power-sharing arrangement.'},
-      {id:'G9',team:'girls',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:'Which of these is a renewable resource?',options:{A:'Coal',B:'Petroleum',C:'Solar energy',D:'Natural gas'},answer:'C',explanation:'Solar energy is replenished naturally.'},
-      {id:'G10',team:'girls',round:'SST — Date Yaad Nahi, Par Drama Yaad Hai',question:'In 1857, which cartridge rumor sparked anger among Indian sepoys?',options:{A:'Expired biscuits',B:'Greased cartridges',C:'Heavy helmets',D:'Wet gunpowder'},answer:'B',explanation:'The Enfield rifle cartridge controversy was one major cause.'}
+    const BOYS_QS = [
+      {id:"B1",team:"boys",cat:"Insta Meme 2026",q:"Veteran actor Rakesh Bedi’s viral 2026 dialogue “Bachcha hai tu mera” — also used by Delhi Police for helmet safety — is from which film?",opts:["Stree 2","Dhurandhar","Housefull 5","War 2"],ans:1,exp:"B. Dhurandhar (Rakesh Bedi meme)."},
+      {id:"B2",team:"boys",cat:"Insta Meme 2026",q:"Which Bollywood superstar turned the chill phrase “It’s done, bro” into a viral Gen-Z meme in 2026 after his Instagram post?",opts:["Shah Rukh Khan","Akshay Kumar","Salman Khan","Ajay Devgn"],ans:2,exp:"C. Salman Khan."},
+      {id:"B3",team:"boys",cat:"Bollywood 2025-26",q:"The song “Aavan Jaavan” featuring Hrithik Roshan and Kiara Advani comes from which action sequel?",opts:["Fighter 2","Krrish 4","WAR 2","Pathaan 2"],ans:2,exp:"C. WAR 2."},
+      {id:"B4",team:"boys",cat:"Funny Riddle",q:"What can you catch with both eyes closed, even without running or touching anything?",opts:["A cricket ball","A cold","Full marks","A butterfly"],ans:1,exp:"B. A cold."},
+      {id:"B5",team:"boys",cat:"Bollywood Comedy",q:"Finish Babu Bhaiya’s legendary dialogue from Hera Pheri: “Yeh Baburao ka _____ hai!”",opts:["paisa","ghar","style","tension"],ans:2,exp:"C. style (“Yeh Baburao ka style hai!”)."},
+      {id:"B6",team:"boys",cat:"Bollywood 2025-26",q:"Which 2025 comedy film features Yo Yo Honey Singh’s hit party track “Laal Pari”?",opts:["Bhool Bhulaiyaa 3","Housefull 5","Hera Pheri 3","Welcome Back"],ans:1,exp:"B. Housefull 5."},
+      {id:"B7",team:"boys",cat:"Funny Logic",q:"Which month of the year has 28 days?",opts:["Only February","Only April","All 12 months!","None in a leap year"],ans:2,exp:"C. All 12 months! (every month has at least 28)."},
+      {id:"B8",team:"boys",cat:"Bollywood Classic",q:"In 3 Idiots, what is the full real name of the character played by Aamir Khan (Rancho)?",opts:["Chatur Ramalingam","Phunsukh Wangdu","Raju Rastogi","Farhan Qureshi"],ans:1,exp:"B. Phunsukh Wangdu."},
+      {id:"B9",team:"boys",cat:"Insta Meme / Slang",q:"If a student stares into the mirror pretending to be the coolest main character in the room, what 2026 meme slang is that called?",opts:["Lagging","Aura farming","Buffering","Homework mode"],ans:1,exp:"B. Aura farming."},
+      {id:"B10",team:"boys",cat:"Funny Brain-Teaser",q:"Before Mt. Everest was discovered, what was the tallest mountain in the world?",opts:["K2","Kangchenjunga","Mt. Everest (it was still there!)","Kilimanjaro"],ans:2,exp:"C. Mt. Everest (it was already tallest!)."}
     ];
 
-    const ALL_ALTERNATING = [];
-    for (let i = 0; i < 10; i++) ALL_ALTERNATING.push(BOYS_QUESTIONS[i], GIRLS_QUESTIONS[i]);
+    const DECK = [];
+    for (let i = 0; i < 10; i++) DECK.push(GIRLS_QS[i], BOYS_QS[i]);
+    const TIME_LIMIT = 30;
+    const letters = ["A", "B", "C", "D"];
+    let current = 0;
+    let scores = {girls:0,boys:0};
+    let answered = Array(DECK.length).fill(null);
+    let timeLeft = TIME_LIMIT;
+    let timerInterval = null;
+    let timerPaused = false;
+    let soundEnabled = true;
+    let teamNames = {girls:"Team Girls",boys:"Team Boys"};
 
-    let state = { mode:'all', currentIndex:0, scores:{boys:0,girls:0}, answers:{}, showingResults:false };
-    function getActiveList() { return state.mode === 'boys' ? BOYS_QUESTIONS : state.mode === 'girls' ? GIRLS_QUESTIONS : ALL_ALTERNATING; }
-    function adjustScore(team, delta) { state.scores[team] += delta; renderScores(); }
-    function renderScores() { document.getElementById('scoreBoys').textContent = state.scores.boys; document.getElementById('scoreGirls').textContent = state.scores.girls; }
-    function setMode(mode) { state.mode = mode; state.currentIndex = 0; state.showingResults = false; renderModeTabs(); renderQuestion(); }
-    function renderModeTabs() {
-      document.querySelectorAll('.mode-tab').forEach(btn => {
-        if (btn.dataset.mode === state.mode) btn.className = 'mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold bg-red-600 text-white';
-        else btn.className = 'mode-tab py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-neutral-400';
+    window.startQuiz = function() {
+      teamNames.girls = document.getElementById("input-girls").value.trim() || "Team Girls";
+      teamNames.boys = document.getElementById("input-boys").value.trim() || "Team Boys";
+      document.getElementById("label-girls").textContent = `${teamNames.girls} (G1–G10)`;
+      document.getElementById("label-boys").textContent = `${teamNames.boys} (B1–B10)`;
+      document.getElementById("final-label-girls").textContent = teamNames.girls;
+      document.getElementById("final-label-boys").textContent = teamNames.boys;
+      document.getElementById("start-screen").style.display = "none";
+      document.getElementById("scoreboard").style.display = "grid";
+      document.getElementById("controls-bar").style.display = "flex";
+      document.getElementById("quiz-card").style.display = "block";
+      document.getElementById("winner-card").style.display = "none";
+      current = 0; scores = {girls:0,boys:0}; answered = Array(DECK.length).fill(null); timerPaused = false;
+      render();
+    };
+
+    function playTone(freq, duration = .14, type = "sine", volume = .14) {
+      if (!soundEnabled) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      const context = new AudioContextClass();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = type; oscillator.frequency.value = freq; gain.gain.value = volume;
+      oscillator.connect(gain); gain.connect(context.destination); oscillator.start();
+      gain.gain.exponentialRampToValueAtTime(.001, context.currentTime + duration);
+      oscillator.stop(context.currentTime + duration);
+      oscillator.onended = () => context.close();
+    }
+    function playCorrectSound() {
+      playTone(523.25,.12,"triangle",.16);
+      setTimeout(() => playTone(659.25,.14,"triangle",.16),90);
+      setTimeout(() => playTone(783.99,.24,"triangle",.18),180);
+    }
+    function playWrongSound() {
+      playTone(220,.18,"sawtooth",.12);
+      setTimeout(() => playTone(165,.28,"sawtooth",.12),140);
+    }
+    function playWinnerSound() { [523,659,784,1046].forEach((freq,index) => setTimeout(() => playTone(freq,.28,"triangle",.16),index*120)); }
+    window.toggleSound = function() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("btn-sound").textContent = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+    };
+    function updateTimerUI() {
+      const box = document.getElementById("timer-box");
+      box.textContent = `⏱ ${timeLeft}s`;
+      box.classList.toggle("urgent", timeLeft <= 10 && timeLeft > 0);
+      document.getElementById("timer-fill").style.width = `${Math.max(0,(timeLeft/TIME_LIMIT)*100)}%`;
+    }
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (timerPaused || answered[current] !== null) return;
+        timeLeft -= 1; updateTimerUI();
+        if (timeLeft <= 5 && timeLeft > 0) playTone(880,.06,"square",.04);
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval); answered[current] = -1; playWrongSound();
+          const item = DECK[current]; revealAnswer(item.ans,item.exp,-1,"⏰ Time's Up!");
+        }
+      },1000);
+    }
+    window.toggleTimerPause = function() {
+      timerPaused = !timerPaused;
+      document.getElementById("btn-timer-toggle").textContent = timerPaused ? "▶ Resume Timer" : "⏸ Pause Timer";
+    };
+    function updateScoreboard() {
+      document.getElementById("score-girls").textContent = scores.girls;
+      document.getElementById("score-boys").textContent = scores.boys;
+      const item = DECK[current];
+      document.getElementById("box-girls").classList.toggle("active",item.team==="girls");
+      document.getElementById("box-boys").classList.toggle("active",item.team==="boys");
+      document.getElementById("round-counter").textContent = `Q${current+1} / ${DECK.length}`;
+    }
+    function render() {
+      clearInterval(timerInterval);
+      const item = DECK[current];
+      updateScoreboard();
+      document.getElementById("q-code").textContent = item.id;
+      document.getElementById("q-team-tag").textContent = (item.team==="girls" ? teamNames.girls : teamNames.boys).toUpperCase();
+      document.getElementById("q-cat").textContent = item.cat;
+      document.getElementById("q-text").textContent = item.q;
+      document.getElementById("progress-text").textContent = `Question ${current+1} of ${DECK.length}`;
+      document.getElementById("btn-next").textContent = current === DECK.length-1 ? "🏆 See Winner →" : "Next Turn →";
+      const options = document.getElementById("opts");
+      options.replaceChildren();
+      item.opts.forEach((text,index) => {
+        const button = document.createElement("button");
+        button.type = "button"; button.className = "opt";
+        const letter = document.createElement("span");
+        letter.className = "opt-letter"; letter.textContent = letters[index];
+        const answerText = document.createElement("span");
+        answerText.textContent = text;
+        button.append(letter,answerText);
+        button.addEventListener("click",() => pickOption(index));
+        options.appendChild(button);
       });
+      document.getElementById("explain").style.display = "none";
+      if (answered[current] !== null) {
+        const picked = answered[current];
+        const status = picked === item.ans
+          ? `✅ Correct! +1 for ${item.team==="girls" ? teamNames.girls : teamNames.boys}`
+          : picked === -1 ? "⏰ Time's Up!" : "❌ Wrong Answer!";
+        revealAnswer(item.ans,item.exp,picked,status);
+        timeLeft = 0; updateTimerUI();
+      } else {
+        timeLeft = TIME_LIMIT; timerPaused = false;
+        document.getElementById("btn-timer-toggle").textContent = "⏸ Pause Timer";
+        updateTimerUI(); startTimer();
+      }
     }
-    function renderQuestion() {
-      const list = getActiveList();
-      const quizCard = document.getElementById('quizContainer');
-      const results = document.getElementById('resultsBanner');
-      const progress = document.getElementById('progressWrapper');
-      if (state.showingResults) { quizCard.classList.add('hidden'); progress.classList.add('hidden'); renderResults(); results.classList.remove('hidden'); return; }
-      results.classList.add('hidden'); quizCard.classList.remove('hidden'); progress.classList.remove('hidden');
-      const q = list[state.currentIndex];
-      const record = state.answers[q.id] || {selected:null,revealed:false};
-      const locked = record.selected !== null || record.revealed;
-      const pct = Math.round(((state.currentIndex + 1) / list.length) * 100);
-      document.getElementById('progressLabel').textContent = `Question ${state.currentIndex + 1} of ${list.length}`;
-      document.getElementById('progressPercent').textContent = `${pct}%`;
-      document.getElementById('progressBar').style.width = `${pct}%`;
-      document.getElementById('roundBadge').textContent = q.round;
-      const teamBadge = document.getElementById('teamBadge');
-      teamBadge.textContent = q.team === 'boys' ? 'TEAM BOYS' : 'TEAM GIRLS';
-      teamBadge.className = q.team === 'boys'
-        ? 'inline-flex items-center px-3 py-1 rounded-full text-xs font-black uppercase bg-red-600 text-white'
-        : 'inline-flex items-center px-3 py-1 rounded-full text-xs font-black uppercase bg-white text-neutral-950';
-      document.getElementById('qMeta').textContent = `Question ${state.currentIndex + 1} • ${q.id}`;
-      document.getElementById('questionText').textContent = q.question;
-      const container = document.getElementById('optionsContainer');
-      container.innerHTML = '';
-      ['A','B','C','D'].forEach(letter => {
-        const btn = document.createElement('button');
-        btn.type = 'button'; btn.disabled = locked;
-        let classes = 'option-btn w-full text-left p-3.5 rounded-xl border flex items-start gap-3 font-medium text-sm sm:text-base ';
-        if (locked) {
-          if (letter === q.answer) classes += 'bg-emerald-950/50 border-emerald-500 text-emerald-100';
-          else if (letter === record.selected) classes += 'bg-red-950/60 border-red-500 text-red-100';
-          else classes += 'bg-[#0a0a0a] border-neutral-800/80 text-neutral-500';
-        } else classes += 'bg-[#0a0a0a] border-neutral-800 text-neutral-100';
-        btn.className = classes;
-        const badge = locked && letter === q.answer ? 'bg-emerald-500 text-black' : locked && letter === record.selected ? 'bg-red-500 text-white' : 'bg-neutral-800 text-neutral-300';
-        btn.innerHTML = `<span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-black ${badge}">${letter}</span><span class="leading-snug pt-0.5">${q.options[letter]}</span>`;
-        btn.onclick = () => selectOption(q.id, letter);
-        container.appendChild(btn);
+    function pickOption(index) {
+      if (answered[current] !== null) return;
+      clearInterval(timerInterval);
+      const item = DECK[current]; answered[current] = index;
+      let status;
+      if (index === item.ans) {
+        scores[item.team] += 1; playCorrectSound();
+        status = `✅ Correct! +1 Point for ${item.team==="girls" ? teamNames.girls : teamNames.boys}`;
+      } else { playWrongSound(); status = "❌ Wrong Answer!"; }
+      updateScoreboard(); revealAnswer(item.ans,item.exp,index,status);
+    }
+    function revealAnswer(answerIndex, explanation, pickedIndex, status) {
+      document.querySelectorAll(".opt").forEach((button,index) => {
+        button.disabled = true;
+        if (index === answerIndex) button.classList.add("correct");
+        if (pickedIndex !== -1 && index === pickedIndex && index !== answerIndex) button.classList.add("wrong");
       });
-      const exp = document.getElementById('explanationBox');
-      if (locked) {
-        exp.classList.remove('hidden');
-        const header = document.getElementById('feedbackHeader');
-        if (record.selected === q.answer) { header.textContent = `✓ Correct! Option ${q.answer}`; header.className = 'text-xs font-black uppercase tracking-wider mb-1 text-emerald-400'; }
-        else if (record.selected) { header.textContent = `✗ Wrong! Correct answer is ${q.answer}`; header.className = 'text-xs font-black uppercase tracking-wider mb-1 text-red-400'; }
-        else { header.textContent = `Answer Revealed — Option ${q.answer}`; header.className = 'text-xs font-black uppercase tracking-wider mb-1 text-red-400'; }
-        document.getElementById('explanationText').textContent = q.explanation;
-      } else exp.classList.add('hidden');
-      document.getElementById('prevBtn').disabled = state.currentIndex === 0;
-      const reveal = document.getElementById('revealBtn'); reveal.disabled = locked;
-      document.getElementById('nextBtn').textContent = state.currentIndex === list.length - 1 ? 'Finish Quiz →' : 'Next →';
+      const box = document.getElementById("explain");
+      const heading = document.createElement("strong");
+      heading.textContent = status;
+      box.replaceChildren(heading,document.createTextNode(`Answer: ${explanation}`));
+      box.style.display = "block";
     }
-    function selectOption(id, letter) { if (state.answers[id]?.selected || state.answers[id]?.revealed) return; state.answers[id] = {selected:letter,revealed:false}; renderQuestion(); }
-    function revealAnswer() { const q = getActiveList()[state.currentIndex]; if (state.answers[q.id]?.selected || state.answers[q.id]?.revealed) return; state.answers[q.id] = {selected:null,revealed:true}; renderQuestion(); }
-    function navigate(step) {
-      const list = getActiveList(); const target = state.currentIndex + step;
-      if (target < 0) return;
-      if (target >= list.length) { state.showingResults = true; renderQuestion(); return; }
-      state.currentIndex = target; renderQuestion();
+    window.nextQuestion = function() {
+      if (current < DECK.length-1) { current += 1; render(); }
+      else showWinnerScreen();
+    };
+    window.prevQuestion = function() { if (current > 0) { current -= 1; render(); } };
+    window.showWinnerScreen = function() {
+      clearInterval(timerInterval);
+      document.getElementById("quiz-card").style.display = "none";
+      document.getElementById("controls-bar").style.display = "none";
+      document.getElementById("winner-card").style.display = "block";
+      document.getElementById("final-girls").textContent = scores.girls;
+      document.getElementById("final-boys").textContent = scores.boys;
+      const title = document.getElementById("winner-title");
+      const subtitle = document.getElementById("winner-sub");
+      if (scores.girls > scores.boys) {
+        title.textContent = `🎉 ${teamNames.girls} Win!`;
+        subtitle.textContent = "Innovation Class Quizify Champions!";
+      } else if (scores.boys > scores.girls) {
+        title.textContent = `🎉 ${teamNames.boys} Win!`;
+        subtitle.textContent = "Innovation Class Quizify Champions!";
+      } else {
+        title.textContent = "🤝 It's an Epic Tie!";
+        subtitle.textContent = "Time for the Bonus Tie-Breaker round (TB1–TB2)!";
+      }
+      playWinnerSound(); launchConfetti();
+    };
+    window.openTieBreaker = function() { document.getElementById("tb-modal").style.display = "flex"; };
+    window.closeTieBreaker = function() { document.getElementById("tb-modal").style.display = "none"; };
+    window.resetGame = function() {
+      clearInterval(timerInterval); current = 0; scores = {girls:0,boys:0};
+      answered = Array(DECK.length).fill(null); timerPaused = false; confettiPieces = [];
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      document.getElementById("scoreboard").style.display = "none";
+      document.getElementById("controls-bar").style.display = "none";
+      document.getElementById("quiz-card").style.display = "none";
+      document.getElementById("winner-card").style.display = "none";
+      document.getElementById("start-screen").style.display = "block";
+      closeTieBreaker();
+    };
+
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnim = null;
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize",resizeCanvas);
+    resizeCanvas();
+    function launchConfetti() {
+      const palette = ["#ff2e5b","#e11d48","#fb7185","#9f1239","#ffe4e6"];
+      confettiPieces = Array.from({length:140},() => ({
+        x:Math.random()*canvas.width,y:Math.random()*-canvas.height,w:6+Math.random()*8,h:4+Math.random()*6,
+        color:palette[Math.floor(Math.random()*palette.length)],speed:2.5+Math.random()*4,drift:-1.5+Math.random()*3,rot:Math.random()*360
+      }));
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      function tick() {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        confettiPieces.forEach(piece => {
+          piece.y += piece.speed; piece.x += piece.drift; piece.rot += 4;
+          ctx.save(); ctx.translate(piece.x,piece.y); ctx.rotate(piece.rot*Math.PI/180);
+          ctx.fillStyle = piece.color; ctx.fillRect(-piece.w/2,-piece.h/2,piece.w,piece.h); ctx.restore();
+        });
+        confettiPieces = confettiPieces.filter(piece => piece.y < canvas.height+20);
+        if (confettiPieces.length) confettiAnim = requestAnimationFrame(tick);
+        else { confettiAnim = null; ctx.clearRect(0,0,canvas.width,canvas.height); }
+      }
+      tick();
     }
-    function renderResults() {
-      document.getElementById('finalBoys').textContent = state.scores.boys;
-      document.getElementById('finalGirls').textContent = state.scores.girls;
-      const title = document.getElementById('winnerTitle');
-      if (state.scores.boys > state.scores.girls) title.textContent = 'TEAM BOYS WIN!';
-      else if (state.scores.girls > state.scores.boys) title.textContent = 'TEAM GIRLS WIN!';
-      else title.textContent = "IT'S A TIE!";
-    }
-    function reviewQuestions() { state.showingResults = false; state.currentIndex = 0; renderQuestion(); }
-    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
-    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
-    function confirmReset() { closeResetModal(); resetQuiz(); }
-    function resetQuiz() { state.scores = {boys:0,girls:0}; state.answers = {}; state.currentIndex = 0; state.showingResults = false; renderScores(); renderQuestion(); }
-    document.getElementById('resetBtn').onclick = openResetModal;
-    applyQuizifyTheme(); renderScores(); renderModeTabs(); renderQuestion();
+    applyQuizifyTheme();
   </script>
 </body>
 </html>
