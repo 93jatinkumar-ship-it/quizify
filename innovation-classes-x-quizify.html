@@ -77,6 +77,12 @@
     .header-link { color: var(--text-muted); font-size: .78rem; font-weight: 700; text-decoration: none; }
     .header-link:hover { color: var(--text-main); }
     .hero-showcase { display: flex; align-items: center; justify-content: center; gap: 20px; max-width: 680px; margin: 0 auto 14px; text-align: left; flex-wrap: wrap; }
+    .hero-photo-wrap {
+      display: inline-flex; align-items: center; justify-content: center; width: min(100%, 280px); aspect-ratio: 1.4;
+      padding: 5px; border-radius: 18px; background: linear-gradient(135deg, var(--red-primary), var(--red-glow), var(--red-dark));
+      box-shadow: 0 12px 32px rgba(225, 29, 72, .45); overflow: hidden; flex-shrink: 0;
+    }
+    .hero-photo { display: block; width: 100%; height: 100%; border-radius: 12px; object-fit: cover; object-position: center 18%; background: var(--card); }
     .new-year-thought {
       flex: 1 1 280px; background: linear-gradient(145deg, #22070e, #120509);
       border: 1.5px solid var(--red-primary); border-left: 4px solid var(--red-glow);
@@ -190,6 +196,9 @@
 
     <section class="start-card" id="start-screen" aria-label="Welcome Screen">
       <div class="hero-showcase">
+        <div class="hero-photo-wrap">
+          <img src="./innovation-classes-x-quizify.png" alt="Innovation Class New Year portrait" class="hero-photo" />
+        </div>
         <aside class="new-year-thought" aria-label="New Year Thought">
           <span class="thought-label">✨ New Year Thought</span>
           <blockquote>“Every New Year is a blank canvas—carry the lessons of yesterday, the courage of today, and the belief that your best chapter is yet to be written.”</blockquote>
