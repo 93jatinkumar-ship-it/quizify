@@ -612,8 +612,70 @@
     <!-- ==================== HOME DASHBOARD ==================== -->
     <section id="tab-home" class="hidden space-y-6">
       <div class="space-y-1">
-        <h2 class="text-xl sm:text-2xl font-black text-white">Home</h2>
-        <p class="text-sm text-zinc-400">View your saved quiz stats.</p>
+        <h2 class="text-xl sm:text-2xl font-black text-white">Learning Dashboard</h2>
+        <p class="text-sm text-zinc-400">A complete view of today’s study and overall progress.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5 flex items-center gap-5">
+          <div class="relative w-24 h-24 shrink-0">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#27272a" stroke-width="10"></circle>
+              <circle id="home-daily-ring" cx="50" cy="50" r="42" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="home-daily-percent" class="text-xl font-black text-white">0%</span>
+              <span class="text-[10px] font-bold text-zinc-500">TODAY</span>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Daily Goal</p>
+            <p id="home-daily-progress" class="text-lg font-black text-white mt-1">0 / 10 questions</p>
+            <button type="button" onclick="app.adjustDailyGoal(-5)" class="mt-2 mr-1 px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400 text-xs">−5</button>
+            <button type="button" onclick="app.adjustDailyGoal(5)" class="mt-2 px-2 py-1 rounded-lg bg-zinc-950 border border-zinc-800 text-zinc-400 text-xs">+5</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 app-shell-panel rounded-2xl border border-zinc-800 p-5">
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">This Week</p>
+              <p id="home-week-summary" class="text-base font-black text-white mt-1">No activity yet</p>
+            </div>
+            <span id="home-week-badge" class="px-2.5 py-1 rounded-full bg-red-950/60 border border-red-800/60 text-red-300 text-xs font-black">START TODAY</span>
+          </div>
+          <div id="home-week-bars" class="grid grid-cols-7 gap-2 items-end h-24"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="crimson-surface rounded-2xl border border-zinc-800 p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Accuracy</p>
+          <p id="home-accuracy" class="text-2xl font-black text-red-400 mt-1">0%</p>
+        </div>
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Attempted</p>
+          <p id="home-attempted" class="text-2xl font-black text-white mt-1">0</p>
+        </div>
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Best Streak</p>
+          <p id="home-best-streak" class="text-2xl font-black text-rose-400 mt-1">0</p>
+        </div>
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-4">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Mistakes</p>
+          <p id="home-missed" class="text-2xl font-black text-red-500 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5">
+          <h3 class="text-sm font-black uppercase tracking-wider text-red-400 mb-4">AI Learning Insight</h3>
+          <div id="home-ai-insight" class="text-sm leading-relaxed text-zinc-300"></div>
+        </div>
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5">
+          <h3 class="text-sm font-black uppercase tracking-wider text-red-400 mb-4">Recent Subjects</h3>
+          <div id="home-recent-subjects" class="space-y-2"></div>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
@@ -1479,6 +1541,9 @@
       preferredNcertClass: 'ALL',
       adaptiveAI: false,
       aiHintsUsed: 0,
+      dailyGoal: 10,
+      dailyActivity: {},
+      recentSubjects: [],
 
       init() {
         this.loadState();
@@ -2136,6 +2201,11 @@
             }
             this.adaptiveAI = parsed.adaptiveAI === true;
             this.aiHintsUsed = Number(parsed.aiHintsUsed) || 0;
+            this.dailyGoal = Math.max(5, Math.min(100, Number(parsed.dailyGoal) || 10));
+            if (parsed.dailyActivity && typeof parsed.dailyActivity === 'object') {
+              this.dailyActivity = parsed.dailyActivity;
+            }
+            if (Array.isArray(parsed.recentSubjects)) this.recentSubjects = parsed.recentSubjects.slice(0, 20);
             if (NCERT_CLASSES.includes(parsed.preferredNcertClass)) {
               this.preferredNcertClass = parsed.preferredNcertClass;
             }
@@ -2153,6 +2223,9 @@
             theme: this.theme,
             adaptiveAI: this.adaptiveAI,
             aiHintsUsed: this.aiHintsUsed,
+            dailyGoal: this.dailyGoal,
+            dailyActivity: this.dailyActivity,
+            recentSubjects: this.recentSubjects,
             preferredNcertClass: this.preferredNcertClass
           }));
         } catch (err) {
@@ -2277,6 +2350,8 @@
           this.renderStats();
         } else if (tabName === 'coach') {
           this.generateAiCoach();
+        } else if (tabName === 'home') {
+          this.renderHomeOverview();
         }
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2376,6 +2451,7 @@
         this.saveState();
         this.updateAllHud();
         this.renderFrontSubjectSections();
+        this.recordLearningActivity(q, false);
         this.renderQuestion();
         this.showToast('Current quiz session reset — restarted at Question 1.');
       },
@@ -2634,6 +2710,7 @@
         this.saveState();
         this.updateAllHud();
         this.renderFrontSubjectSections();
+        this.recordLearningActivity(q, isCorrect);
         this.revealQuestionOutcome(q, optionIndex, isCorrect ? 'correct' : 'incorrect');
       },
 
@@ -2655,6 +2732,7 @@
         this.saveState();
         this.updateAllHud();
         this.renderFrontSubjectSections();
+        this.recordLearningActivity(q, false);
         this.revealQuestionOutcome(q, null, 'revealed');
       },
 
@@ -2964,6 +3042,7 @@
         this.renderDraftQuestions();
         this.renderFrontSubjectSections();
         this.renderStats();
+        if (this.activeTab === 'home') this.renderHomeOverview();
         this.launchCustomDeck(newDeck.id);
       },
 
@@ -3022,6 +3101,8 @@
           currentStreak: 0,
           bestStreak: 0
         };
+        this.dailyActivity = {};
+        this.recentSubjects = [];
         if (includeCustomDecks) {
           this.customDecks = [];
           if (this.customActiveDeck && this.customActiveDeck.id && this.customActiveDeck.id.startsWith('deck-')) {
@@ -3041,6 +3122,122 @@
             ? 'All Quizify stats, streaks, and saved custom decks reset.'
             : 'All Quizify stats and streaks reset.'
         );
+      },
+
+      getTodayKey() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      },
+
+      recordLearningActivity(q, isCorrect) {
+        const key = this.getTodayKey();
+        const today = this.dailyActivity[key] || { attempted: 0, correct: 0 };
+        today.attempted += 1;
+        if (isCorrect) today.correct += 1;
+        this.dailyActivity[key] = today;
+
+        const subject = q && q.subject ? q.subject : 'General';
+        this.recentSubjects = [
+          { subject, isCorrect, time: Date.now() },
+          ...this.recentSubjects.filter(item => item.subject !== subject)
+        ].slice(0, 8);
+        this.saveState();
+        if (this.activeTab === 'home') this.renderHomeOverview();
+      },
+
+      adjustDailyGoal(delta) {
+        this.dailyGoal = Math.max(5, Math.min(100, (Number(this.dailyGoal) || 10) + delta));
+        this.saveState();
+        this.renderHomeOverview();
+        this.showToast(`Daily goal set to ${this.dailyGoal} questions.`);
+      },
+
+      renderHomeOverview() {
+        const attempts = Object.values(this.progress.attempted || {});
+        const correct = attempts.filter(record => record.isCorrect).length;
+        const accuracy = attempts.length ? Math.round((correct / attempts.length) * 100) : 0;
+        const missed = this.getMissedQuestions().length;
+
+        const daily = this.dailyActivity[this.getTodayKey()] || { attempted: 0, correct: 0 };
+        const percent = Math.min(100, Math.round((daily.attempted / this.dailyGoal) * 100));
+        const ring = document.getElementById('home-daily-ring');
+        const ringPercent = document.getElementById('home-daily-percent');
+        const dailyProgress = document.getElementById('home-daily-progress');
+        if (ring) ring.style.strokeDashoffset = String(263.89 * (1 - percent / 100));
+        if (ringPercent) ringPercent.textContent = `${percent}%`;
+        if (dailyProgress) dailyProgress.textContent = `${daily.attempted} / ${this.dailyGoal} questions`;
+
+        const acc = document.getElementById('home-accuracy');
+        const att = document.getElementById('home-attempted');
+        const streak = document.getElementById('home-best-streak');
+        const missedEl = document.getElementById('home-missed');
+        if (acc) acc.textContent = `${accuracy}%`;
+        if (att) att.textContent = String(attempts.length);
+        if (streak) streak.textContent = String(this.progress.bestStreak || 0);
+        if (missedEl) missedEl.textContent = String(missed);
+
+        const bars = document.getElementById('home-week-bars');
+        const weekSummary = document.getElementById('home-week-summary');
+        const weekBadge = document.getElementById('home-week-badge');
+        if (bars) {
+          const days = [];
+          let weeklyAttempts = 0;
+          let weeklyCorrect = 0;
+          for (let offset = 6; offset >= 0; offset -= 1) {
+            const date = new Date();
+            date.setHours(12, 0, 0, 0);
+            date.setDate(date.getDate() - offset);
+            const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            const value = this.dailyActivity[key] || { attempted: 0, correct: 0 };
+            weeklyAttempts += value.attempted;
+            weeklyCorrect += value.correct;
+            days.push({ label: date.toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 2), value });
+          }
+          const max = Math.max(1, ...days.map(day => day.value.attempted));
+          bars.innerHTML = days.map(day => {
+            const height = day.value.attempted ? Math.max(12, Math.round((day.value.attempted / max) * 72)) : 5;
+            return `
+              <div class="flex flex-col items-center justify-end h-full gap-1.5">
+                <span class="text-[10px] font-bold text-zinc-500">${day.value.attempted}</span>
+                <div class="w-full max-w-8 rounded-t-lg ${day.value.attempted ? 'bg-gradient-to-t from-red-700 to-red-400' : 'bg-zinc-800'}" style="height:${height}px"></div>
+                <span class="text-[10px] font-bold text-zinc-400">${day.label}</span>
+              </div>`;
+          }).join('');
+          const weeklyAccuracy = weeklyAttempts ? Math.round((weeklyCorrect / weeklyAttempts) * 100) : 0;
+          if (weekSummary) weekSummary.textContent = weeklyAttempts
+            ? `${weeklyAttempts} questions · ${weeklyAccuracy}% weekly accuracy`
+            : 'No activity yet';
+          if (weekBadge) weekBadge.textContent = weeklyAttempts ? `${weeklyAccuracy}% ACCURACY` : 'START TODAY';
+        }
+
+        const insight = document.getElementById('home-ai-insight');
+        if (insight) {
+          const report = this.getAiReport();
+          if (!report.overallAttempted) {
+            insight.innerHTML = '<p>Complete a 10-question practice set to unlock your personalized subject and difficulty recommendations.</p>';
+          } else {
+            insight.innerHTML = `
+              <p><span class="font-black text-violet-300">Focus area:</span> ${this.escapeHtml(report.weakest.subject)} at ${report.weakest.accuracy}% accuracy.</p>
+              <p class="mt-2"><span class="font-black text-emerald-300">Recommended level:</span> ${report.recommendedDifficulty} difficulty.</p>
+              <p class="mt-2 text-zinc-400">${report.missed.length} missed questions are ready for retry.</p>`;
+          }
+        }
+
+        const recent = document.getElementById('home-recent-subjects');
+        if (recent) {
+          if (!this.recentSubjects.length) {
+            recent.innerHTML = '<p class="text-sm text-zinc-500">Your recent quiz subjects will appear here.</p>';
+          } else {
+            recent.innerHTML = this.recentSubjects.slice(0, 5).map((item, index) => `
+              <div class="flex items-center justify-between gap-3 rounded-xl bg-zinc-950 border border-zinc-800 px-3 py-2.5">
+                <span class="text-sm font-bold text-zinc-200">${index + 1}. ${this.escapeHtml(item.subject)}</span>
+                <span class="px-2 py-1 rounded-md text-[10px] font-black ${item.isCorrect ? 'bg-emerald-950 text-emerald-300 border border-emerald-800/60' : 'bg-red-950 text-red-300 border border-red-800/60'}">${item.isCorrect ? 'CORRECT' : 'REVIEW'}</span>
+              </div>`).join('');
+          }
+        }
       },
 
       renderStats() {
