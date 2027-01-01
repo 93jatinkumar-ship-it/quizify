@@ -1,11 +1,13 @@
-const CACHE_NAME = 'quizify-shell-v1';
+const CACHE_NAME = 'quizify-shell-v2';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './innovation-classes-x-quizify.html',
+  './innovation-classes-x-quizify.png'
 ];
 
 self.addEventListener('install', (event) => {

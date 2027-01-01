@@ -8,6 +8,20 @@
   "display": "standalone",
   "background_color": "#09090b",
   "theme_color": "#dc2626",
+  "shortcuts": [
+    {
+      "name": "Innovation Girls vs Boys",
+      "short_name": "Innovation Quiz",
+      "url": "./innovation-classes-x-quizify.html",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
   "icons": [
     {
       "src": "./icon-192.png",

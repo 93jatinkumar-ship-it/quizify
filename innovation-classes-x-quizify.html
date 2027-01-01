@@ -119,6 +119,12 @@
     .vs-badge { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 68px; height: 68px; border-radius: 50%; background: #1a070c; border: 2px solid var(--red-primary); font-weight: 900; font-size: 1.05rem; color: var(--red-glow); box-shadow: 0 0 20px rgba(225, 29, 72, .22); }
     .vs-sub { font-size: .68rem; color: var(--text-muted); font-weight: 700; }
     .controls-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .question-dots { display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap; margin: -4px 0 14px; }
+    .question-dot { width: 9px; height: 9px; border-radius: 999px; border: 1px solid var(--border); background: #2a0c14; transition: transform .15s ease, background .15s ease; }
+    .question-dot.current { background: var(--red-glow); transform: scale(1.45); border-color: var(--red-glow); box-shadow: 0 0 10px rgba(255,46,91,.5); }
+    .question-dot.correct { background: #22c55e; border-color: #22c55e; }
+    .question-dot.wrong { background: #ef4444; border-color: #ef4444; }
+    .streak-line { min-height: 18px; margin-top: 3px; color: var(--text-muted); font-size: .72rem; font-weight: 800; }
     .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 18px; padding: 22px; box-shadow: 0 14px 36px rgba(0, 0, 0, .55); }
     .card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -168,6 +174,7 @@
       </div>
       <div class="header-actions">
         <button id="btn-sound" type="button" onclick="toggleSound()">🔊 Sound: ON</button>
+        <button id="btn-fullscreen" type="button" onclick="toggleFullscreen()">⛶ Fullscreen</button>
         <button type="button" onclick="openTieBreaker()">⚡ Tie-Breakers</button>
       </div>
     </header>
@@ -176,12 +183,14 @@
       <div class="team-box active" id="box-girls">
         <div class="team-label" id="label-girls">Team Girls (G1–G10)</div>
         <div class="score" id="score-girls">0</div>
+        <div class="streak-line" id="streak-girls">No streak</div>
         <div class="turn-pill">Your Turn</div>
       </div>
       <div class="vs-badge"><span>VS</span><span class="vs-sub" id="round-counter">Q1 / 20</span></div>
       <div class="team-box" id="box-boys">
         <div class="team-label" id="label-boys">Team Boys (B1–B10)</div>
         <div class="score" id="score-boys">0</div>
+        <div class="streak-line" id="streak-boys">No streak</div>
         <div class="turn-pill">Your Turn</div>
       </div>
     </section>
@@ -193,6 +202,7 @@
       </div>
       <button type="button" onclick="resetGame()">↻ Reset Game</button>
     </div>
+    <div class="question-dots" id="question-dots" aria-label="Question progress" style="display:none;"></div>
 
     <section class="start-card" id="start-screen" aria-label="Welcome Screen">
       <div class="hero-showcase">
@@ -258,6 +268,7 @@
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <button class="primary" type="button" onclick="resetGame()">↻ Play Again</button>
         <button type="button" onclick="openTieBreaker()">⚡ Open Tie-Breakers</button>
+        <button type="button" onclick="shareResult()">↗ Share Result</button>
       </div>
     </section>
   </div>
@@ -324,10 +335,24 @@
     let timerPaused = false;
     let soundEnabled = true;
     let teamNames = {girls:"Team Girls",boys:"Team Boys"};
+    let streaks = {girls:0,boys:0};
+    let bestStreaks = {girls:0,boys:0};
+
+    try {
+      const savedNames = JSON.parse(localStorage.getItem("innovation_quiz_team_names") || "null");
+      if (savedNames && typeof savedNames.girls === "string" && typeof savedNames.boys === "string") {
+        teamNames = savedNames;
+      }
+    } catch (error) {
+      console.error("Could not load saved team names:", error);
+    }
 
     window.startQuiz = function() {
       teamNames.girls = document.getElementById("input-girls").value.trim() || "Team Girls";
       teamNames.boys = document.getElementById("input-boys").value.trim() || "Team Boys";
+      try { localStorage.setItem("innovation_quiz_team_names",JSON.stringify(teamNames)); } catch (error) { console.error("Could not save team names:",error); }
+      document.getElementById("input-girls").value = teamNames.girls;
+      document.getElementById("input-boys").value = teamNames.boys;
       document.getElementById("label-girls").textContent = `${teamNames.girls} (G1–G10)`;
       document.getElementById("label-boys").textContent = `${teamNames.boys} (B1–B10)`;
       document.getElementById("final-label-girls").textContent = teamNames.girls;
@@ -335,9 +360,12 @@
       document.getElementById("start-screen").style.display = "none";
       document.getElementById("scoreboard").style.display = "grid";
       document.getElementById("controls-bar").style.display = "flex";
+      document.getElementById("question-dots").style.display = "flex";
       document.getElementById("quiz-card").style.display = "block";
       document.getElementById("winner-card").style.display = "none";
       current = 0; scores = {girls:0,boys:0}; answered = Array(DECK.length).fill(null); timerPaused = false;
+      streaks = {girls:0,boys:0}; bestStreaks = {girls:0,boys:0};
+      updateStreaks();
       render();
     };
 
@@ -368,6 +396,41 @@
       soundEnabled = !soundEnabled;
       document.getElementById("btn-sound").textContent = soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
     };
+    window.toggleFullscreen = async function() {
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (error) {
+        console.error("Fullscreen unavailable:",error);
+      }
+    };
+    document.addEventListener("fullscreenchange",() => {
+      const button = document.getElementById("btn-fullscreen");
+      if (button) button.textContent = document.fullscreenElement ? "⛶ Exit Fullscreen" : "⛶ Fullscreen";
+    });
+    function updateStreaks() {
+      ["girls","boys"].forEach(team => {
+        const element = document.getElementById(`streak-${team}`);
+        if (!element) return;
+        element.textContent = streaks[team] > 0
+          ? `🔥 ${streaks[team]} answer streak`
+          : "No streak";
+      });
+    }
+    function renderQuestionDots() {
+      const dots = document.getElementById("question-dots");
+      if (!dots) return;
+      dots.replaceChildren();
+      DECK.forEach((item,index) => {
+        const dot = document.createElement("span");
+        dot.className = "question-dot";
+        dot.title = `Question ${index + 1}: ${item.id}`;
+        if (index === current) dot.classList.add("current");
+        if (answered[index] === item.ans) dot.classList.add("correct");
+        else if (answered[index] !== null) dot.classList.add("wrong");
+        dots.appendChild(dot);
+      });
+    }
     function updateTimerUI() {
       const box = document.getElementById("timer-box");
       box.textContent = `⏱ ${timeLeft}s`;
@@ -382,7 +445,11 @@
         if (timeLeft <= 5 && timeLeft > 0) playTone(880,.06,"square",.04);
         if (timeLeft <= 0) {
           clearInterval(timerInterval); answered[current] = -1; playWrongSound();
-          const item = DECK[current]; revealAnswer(item.ans,item.exp,-1,"⏰ Time's Up!");
+          const item = DECK[current];
+          streaks[item.team] = 0;
+          updateStreaks();
+          renderQuestionDots();
+          revealAnswer(item.ans,item.exp,-1,"⏰ Time's Up!");
         }
       },1000);
     }
@@ -393,6 +460,7 @@
     function updateScoreboard() {
       document.getElementById("score-girls").textContent = scores.girls;
       document.getElementById("score-boys").textContent = scores.boys;
+      updateStreaks();
       const item = DECK[current];
       document.getElementById("box-girls").classList.toggle("active",item.team==="girls");
       document.getElementById("box-boys").classList.toggle("active",item.team==="boys");
@@ -402,6 +470,7 @@
       clearInterval(timerInterval);
       const item = DECK[current];
       updateScoreboard();
+      renderQuestionDots();
       document.getElementById("q-code").textContent = item.id;
       document.getElementById("q-team-tag").textContent = (item.team==="girls" ? teamNames.girls : teamNames.boys).toUpperCase();
       document.getElementById("q-cat").textContent = item.cat;
@@ -442,9 +511,17 @@
       let status;
       if (index === item.ans) {
         scores[item.team] += 1; playCorrectSound();
+        streaks[item.team] += 1;
+        bestStreaks[item.team] = Math.max(bestStreaks[item.team],streaks[item.team]);
         status = `✅ Correct! +1 Point for ${item.team==="girls" ? teamNames.girls : teamNames.boys}`;
-      } else { playWrongSound(); status = "❌ Wrong Answer!"; }
-      updateScoreboard(); revealAnswer(item.ans,item.exp,index,status);
+      } else {
+        streaks[item.team] = 0;
+        playWrongSound();
+        status = "❌ Wrong Answer!";
+      }
+      updateScoreboard();
+      renderQuestionDots();
+      revealAnswer(item.ans,item.exp,index,status);
     }
     function revealAnswer(answerIndex, explanation, pickedIndex, status) {
       document.querySelectorAll(".opt").forEach((button,index) => {
@@ -467,6 +544,7 @@
       clearInterval(timerInterval);
       document.getElementById("quiz-card").style.display = "none";
       document.getElementById("controls-bar").style.display = "none";
+      document.getElementById("question-dots").style.display = "none";
       document.getElementById("winner-card").style.display = "block";
       document.getElementById("final-girls").textContent = scores.girls;
       document.getElementById("final-boys").textContent = scores.boys;
@@ -484,6 +562,25 @@
       }
       playWinnerSound(); launchConfetti();
     };
+    window.shareResult = async function() {
+      const result = `🏆 Innovation Class Quizify\n${teamNames.girls}: ${scores.girls}\n${teamNames.boys}: ${scores.boys}\nBest streaks — ${teamNames.girls}: ${bestStreaks.girls}, ${teamNames.boys}: ${bestStreaks.boys}`;
+      try {
+        if (navigator.share) await navigator.share({title:"Innovation Class Quizify Result",text:result,url:location.href});
+        else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(`${result}\n${location.href}`);
+          showWinnerToast("Result copied to clipboard!");
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") showWinnerToast("Could not share the result.");
+      }
+    };
+    function showWinnerToast(message) {
+      const toast = document.createElement("div");
+      toast.textContent = message;
+      toast.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:70;background:#16070b;border:1px solid var(--red-glow);color:var(--text-main);padding:10px 14px;border-radius:10px;font-size:.82rem;font-weight:800;";
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(),2200);
+    }
     window.openTieBreaker = function() { document.getElementById("tb-modal").style.display = "flex"; };
     window.closeTieBreaker = function() { document.getElementById("tb-modal").style.display = "none"; };
     window.resetGame = function() {
@@ -494,6 +591,7 @@
       document.getElementById("controls-bar").style.display = "none";
       document.getElementById("quiz-card").style.display = "none";
       document.getElementById("winner-card").style.display = "none";
+      document.getElementById("question-dots").style.display = "none";
       document.getElementById("start-screen").style.display = "block";
       closeTieBreaker();
     };
@@ -524,6 +622,40 @@
         else { confettiAnim = null; ctx.clearRect(0,0,canvas.width,canvas.height); }
       }
       tick();
+    }
+    window.addEventListener("keydown",event => {
+      if (document.getElementById("start-screen").style.display !== "none") return;
+      if (event.target instanceof HTMLInputElement) return;
+      if (["1","2","3","4"].includes(event.key) && answered[current] === null) {
+        pickOption(Number(event.key) - 1);
+      } else if (event.key.toLowerCase() === "r") {
+        revealCurrentAnswer();
+      } else if (event.key === "ArrowRight" || event.key === "Enter") {
+        nextQuestion();
+      } else if (event.key === "ArrowLeft") {
+        prevQuestion();
+      } else if (event.key.toLowerCase() === "f") {
+        toggleFullscreen();
+      }
+    });
+    function revealCurrentAnswer() {
+      if (answered[current] !== null) return;
+      clearInterval(timerInterval);
+      const item = DECK[current];
+      answered[current] = -1;
+      streaks[item.team] = 0;
+      updateStreaks();
+      renderQuestionDots();
+      revealAnswer(item.ans,item.exp,-1,"Answer Revealed");
+    }
+    const savedGirlsInput = document.getElementById("input-girls");
+    const savedBoysInput = document.getElementById("input-boys");
+    if (savedGirlsInput && teamNames.girls !== "Team Girls") savedGirlsInput.value = teamNames.girls;
+    if (savedBoysInput && teamNames.boys !== "Team Boys") savedBoysInput.value = teamNames.boys;
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("./service-worker.js").catch(error => {
+        console.error("Could not register Quizify offline support:",error);
+      });
     }
     applyQuizifyTheme();
   </script>
