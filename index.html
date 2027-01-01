@@ -229,6 +229,10 @@
         </div>
 
         <div class="md:col-span-3 flex items-center gap-2">
+          <label class="inline-flex items-center gap-2 px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-xs font-bold text-zinc-300 cursor-pointer whitespace-nowrap">
+            <input id="adaptive-ai-toggle" type="checkbox" onchange="app.toggleAdaptiveAI(this.checked)" class="accent-red-600" />
+            <span>Adaptive AI</span>
+          </label>
           <button type="button" onclick="app.rebuildSession(true)" class="flex-1 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs sm:text-sm font-extrabold transition shadow-md shadow-red-950/70">
             Start / Shuffle
           </button>
@@ -352,6 +356,9 @@
             <div class="flex items-center gap-2">
               <button type="button" id="btn-quiz-home" onclick="app.switchTab('home')" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 hover:text-white border border-zinc-800 text-xs font-bold transition">
                 Home
+              </button>
+              <button type="button" id="btn-ai-hint" onclick="app.showAiHint()" class="px-3.5 py-2 rounded-xl bg-violet-950/60 hover:bg-violet-900/70 text-violet-200 border border-violet-700/70 text-xs font-bold transition">
+                AI Hint
               </button>
               <button type="button" id="btn-show-answer" onclick="app.showAnswerNow()" class="px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-red-950/60 text-red-300 hover:text-white border border-red-800/70 text-xs font-bold transition">
                 Show Answer (H)
@@ -610,6 +617,11 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+        <button type="button" onclick="app.switchTab('coach')" class="app-shell-panel rounded-2xl border border-violet-700/70 hover:border-violet-400 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-violet-600 text-white">AI</span>
+          <span class="block text-base font-extrabold text-white mt-3">AI Study Coach</span>
+          <span class="block text-xs text-zinc-400 mt-1">Get a personal study plan, weak-topic analysis, and adaptive practice.</span>
+        </button>
         <button type="button" onclick="app.switchTab('stats')" class="app-shell-panel rounded-2xl border border-red-700/70 hover:border-red-500 p-5 text-left transition">
           <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-red-600 text-white">S</span>
           <span class="block text-base font-extrabold text-white mt-3">Stats</span>
@@ -620,6 +632,59 @@
           <span class="block text-base font-extrabold text-white mt-3">Innovation Classes X Quizify</span>
           <span class="block text-xs text-zinc-400 mt-1">Open the Class 10 Boys vs. Girls quiz game.</span>
         </a>
+      </div>
+    </section>
+
+    <!-- ==================== AI STUDY COACH ==================== -->
+    <section id="tab-coach" class="hidden space-y-5">
+      <div class="app-shell-panel rounded-2xl border border-violet-700/60 p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-violet-950/70 border border-violet-700/70 text-violet-200 text-[11px] font-black uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
+              On-device AI Coach
+            </div>
+            <h2 class="text-xl sm:text-2xl font-black text-white mt-3">Your Personal Study Coach</h2>
+            <p class="text-sm text-zinc-400 mt-1">Private analysis runs in this browser. No API key or data upload required.</p>
+          </div>
+          <button type="button" onclick="app.switchTab('home')" class="px-4 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-900 text-zinc-200 border border-zinc-800 text-xs sm:text-sm font-bold transition">
+            Home
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 app-shell-panel rounded-2xl border border-zinc-800 p-5 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-sm font-black uppercase tracking-wider text-violet-300">AI Learning Plan</h3>
+            <button type="button" onclick="app.generateAiCoach()" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-black transition">
+              Refresh Analysis
+            </button>
+          </div>
+          <div id="ai-coach-plan" class="space-y-3 text-sm text-zinc-200"></div>
+        </div>
+
+        <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5 space-y-4">
+          <h3 class="text-sm font-black uppercase tracking-wider text-violet-300">Adaptive Practice</h3>
+          <p id="ai-adaptive-summary" class="text-xs text-zinc-400">The coach will detect weak subjects and recommend the right level.</p>
+          <button type="button" onclick="app.startAiAdaptiveSession()" class="w-full px-4 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-black transition">
+            Start AI Practice
+          </button>
+          <button type="button" onclick="app.retryMissedQuestions()" class="w-full px-4 py-3 rounded-xl bg-zinc-950 hover:bg-red-950/60 text-red-200 border border-red-800/70 text-sm font-bold transition">
+            Retry Mistakes
+          </button>
+        </div>
+      </div>
+
+      <div class="app-shell-panel rounded-2xl border border-zinc-800 p-5 space-y-4">
+        <h3 class="text-sm font-black uppercase tracking-wider text-violet-300">Ask the Coach</h3>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="ai-coach-question" type="text" onkeydown="if(event.key === 'Enter') app.askAiCoach()" placeholder="Try: Which subject should I improve?" class="flex-1 px-4 py-3 rounded-xl bg-zinc-950 border border-zinc-700 text-sm text-white placeholder-zinc-500 focus:border-violet-500 focus:outline-none" />
+          <button type="button" onclick="app.askAiCoach()" class="px-5 py-3 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-sm font-black transition">
+            Ask
+          </button>
+        </div>
+        <div id="ai-coach-answer" class="hidden rounded-xl border border-violet-700/50 bg-violet-950/25 p-4 text-sm leading-relaxed text-zinc-200"></div>
       </div>
     </section>
 
@@ -1417,10 +1482,14 @@
       ncertBooks: [],
       theme: 'classic',
       preferredNcertClass: 'ALL',
+      adaptiveAI: false,
+      aiHintsUsed: 0,
 
       init() {
         this.loadState();
         this.applyTheme();
+        const adaptiveToggle = document.getElementById('adaptive-ai-toggle');
+        if (adaptiveToggle) adaptiveToggle.checked = this.adaptiveAI;
         this.loadNcertBooks();
         this.syncNcertClassPreference();
         this.bindNcertBookEvents();
@@ -1758,6 +1827,147 @@
         return missed;
       },
 
+      toggleAdaptiveAI(enabled) {
+        this.adaptiveAI = Boolean(enabled);
+        this.saveState();
+        this.showToast(enabled ? 'Adaptive AI enabled — practice will prioritize weak areas.' : 'Adaptive AI disabled.');
+        if (enabled) this.generateAiCoach();
+      },
+
+      getAiReport() {
+        const attempts = Object.values(this.progress.attempted || {});
+        const subjectStats = QUIZIFY_BANK.subjects.map(subject => {
+          const records = attempts.filter(record => record.subject === subject);
+          const attempted = records.length;
+          const correct = records.filter(record => record.isCorrect).length;
+          return {
+            subject,
+            attempted,
+            correct,
+            accuracy: attempted ? Math.round((correct / attempted) * 100) : 0
+          };
+        });
+        const practiced = subjectStats.filter(item => item.attempted > 0);
+        const weakest = [...subjectStats].sort((a, b) => {
+          if (!a.attempted && b.attempted) return 1;
+          if (a.attempted && !b.attempted) return -1;
+          return a.accuracy - b.accuracy;
+        })[0] || subjectStats[0];
+        const strongest = [...practiced].sort((a, b) => b.accuracy - a.accuracy)[0] || weakest;
+        const overallAttempted = attempts.length;
+        const overallCorrect = attempts.filter(record => record.isCorrect).length;
+        const overallAccuracy = overallAttempted ? Math.round((overallCorrect / overallAttempted) * 100) : 0;
+        let recommendedDifficulty = 'Low';
+        if (overallAccuracy >= 85) recommendedDifficulty = 'Extreme';
+        else if (overallAccuracy >= 70) recommendedDifficulty = 'High';
+        else if (overallAccuracy >= 50) recommendedDifficulty = 'Medium';
+        const missed = this.getMissedQuestions();
+        return { subjectStats, weakest, strongest, overallAttempted, overallAccuracy, recommendedDifficulty, missed };
+      },
+
+      generateAiCoach() {
+        const report = this.getAiReport();
+        const plan = document.getElementById('ai-coach-plan');
+        const summary = document.getElementById('ai-adaptive-summary');
+        if (plan) {
+          if (!report.overallAttempted) {
+            plan.innerHTML = `
+              <div class="rounded-xl border border-violet-700/40 bg-violet-950/20 p-4">
+                <p class="font-black text-violet-200">Start with 10 questions</p>
+                <p class="text-zinc-400 mt-1">The AI Coach will build your learning profile after the first practice session. Begin with Mixed or Low difficulty.</p>
+              </div>`;
+          } else {
+            plan.innerHTML = `
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                  <p class="text-[11px] uppercase tracking-wider text-zinc-500">Overall accuracy</p>
+                  <p class="text-2xl font-black text-violet-300 mt-1">${report.overallAccuracy}%</p>
+                </div>
+                <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                  <p class="text-[11px] uppercase tracking-wider text-zinc-500">Priority area</p>
+                  <p class="text-base font-black text-white mt-1">${this.escapeHtml(report.weakest.subject)}</p>
+                </div>
+                <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+                  <p class="text-[11px] uppercase tracking-wider text-zinc-500">Recommended level</p>
+                  <p class="text-base font-black text-emerald-300 mt-1">${report.recommendedDifficulty}</p>
+                </div>
+              </div>
+              <div class="rounded-xl border border-violet-700/40 bg-violet-950/20 p-4 space-y-2">
+                <p><span class="font-black text-violet-200">Focus:</span> Spend the next 15 minutes on ${this.escapeHtml(report.weakest.subject)}. Review every missed explanation before answering again.</p>
+                <p><span class="font-black text-emerald-300">Strength:</span> ${this.escapeHtml(report.strongest.subject)} has the strongest accuracy at ${report.strongest.accuracy}%.</p>
+                <p><span class="font-black text-red-300">Recovery:</span> ${report.missed.length} missed MCQ${report.missed.length === 1 ? '' : 's'} are ready for targeted retry.</p>
+              </div>`;
+          }
+        }
+        if (summary) {
+          summary.textContent = report.overallAttempted
+            ? `Priority: ${report.weakest.subject}. Level: ${report.recommendedDifficulty}. ${report.missed.length} mistakes can be retried.`
+            : 'Complete one practice set to unlock a personalized adaptive recommendation.';
+        }
+      },
+
+      startAiAdaptiveSession() {
+        const report = this.getAiReport();
+        this.customActiveDeck = null;
+        this.adaptiveAI = true;
+        this.selectedSubject = report.weakest?.subject || 'All';
+        this.selectedDifficulty = report.recommendedDifficulty;
+        this.saveState();
+        const toggle = document.getElementById('adaptive-ai-toggle');
+        if (toggle) toggle.checked = true;
+        this.switchTab('quiz');
+        this.rebuildSession(true);
+        this.showToast(`AI session loaded: ${this.selectedSubject} • ${this.selectedDifficulty}`);
+      },
+
+      askAiCoach() {
+        const input = document.getElementById('ai-coach-question');
+        const output = document.getElementById('ai-coach-answer');
+        if (!input || !output) return;
+        const question = (input.value || '').trim();
+        if (!question) {
+          output.textContent = 'Ask about your weakest subject, recommended difficulty, missed questions, or a study plan.';
+          output.classList.remove('hidden');
+          return;
+        }
+        const report = this.getAiReport();
+        const lower = question.toLowerCase();
+        let answer;
+        if (lower.includes('weak') || lower.includes('focus') || lower.includes('improve')) {
+          answer = report.overallAttempted
+            ? `Your strongest focus area is ${report.weakest.subject}. It currently has ${report.weakest.accuracy}% accuracy. Practice it for 15 minutes, review missed explanations, then retry.`
+            : 'You need one practice set before I can identify a weak subject. Start 10 mixed questions, then return.';
+        } else if (lower.includes('difficulty') || lower.includes('level') || lower.includes('easy') || lower.includes('hard')) {
+          answer = `Based on ${report.overallAccuracy}% overall accuracy, begin at ${report.recommendedDifficulty} difficulty. ${report.recommendedDifficulty === 'Low' ? 'Build confidence first, then increase the tier.' : 'Stay at this level until accuracy stays above 80%.'}`;
+        } else if (lower.includes('miss') || lower.includes('retry') || lower.includes('mistake')) {
+          answer = report.missed.length
+            ? `You have ${report.missed.length} missed MCQ${report.missed.length === 1 ? '' : 's'}. Retry them first, explain each answer aloud, and repeat once after a short break.`
+            : 'You currently have no saved missed MCQs. Keep practicing to build a stronger progress profile.';
+        } else if (lower.includes('plan') || lower.includes('study') || lower.includes('today')) {
+          answer = `Recommended 25-minute plan: 5 minutes reviewing ${report.weakest.subject}, 15 minutes of adaptive practice, and 5 minutes retrying mistakes.`;
+        } else {
+          answer = `I analyzed ${report.overallAttempted} attempted questions. Your accuracy is ${report.overallAccuracy}%, and ${report.weakest.subject} is your current priority. Try the adaptive practice or retry missed questions.`;
+        }
+        output.textContent = answer;
+        output.classList.remove('hidden');
+        input.value = '';
+      },
+
+      showAiHint() {
+        const q = this.sessionQuestions[this.currentIndex];
+        if (!q || this.progress.attempted[q.id]) return;
+        this.aiHintsUsed = (this.aiHintsUsed || 0) + 1;
+        this.saveState();
+        const letters = ['A', 'B', 'C', 'D'];
+        const excludedLetter = letters[q.correctIndex];
+        let hint = `${q.subject} clue: first recall the definition or formula related to this topic.`;
+        if (q.explanation) {
+          const words = q.explanation.replace(/[.!?].*$/, '').split(/\s+/).slice(0, 9).join(' ');
+          if (words) hint = `${q.subject} clue: ${words}… Then eliminate choices that do not fit.`;
+        }
+        this.showToast(`AI Hint: ${hint}`);
+      },
+
       retryMissedQuestions() {
         const missed = this.getMissedQuestions();
         if (!missed.length) {
@@ -1929,6 +2139,8 @@
             if (parsed.theme === 'rainbow' || parsed.theme === 'classic') {
               this.theme = parsed.theme;
             }
+            this.adaptiveAI = parsed.adaptiveAI === true;
+            this.aiHintsUsed = Number(parsed.aiHintsUsed) || 0;
             if (NCERT_CLASSES.includes(parsed.preferredNcertClass)) {
               this.preferredNcertClass = parsed.preferredNcertClass;
             }
@@ -1944,6 +2156,8 @@
             progress: this.progress,
             customDecks: this.customDecks,
             theme: this.theme,
+            adaptiveAI: this.adaptiveAI,
+            aiHintsUsed: this.aiHintsUsed,
             preferredNcertClass: this.preferredNcertClass
           }));
         } catch (err) {
@@ -2028,7 +2242,7 @@
         this.activeTab = tabName;
         this.stopTimer();
 
-        const tabs = ['quiz', 'book', 'ncert', 'create', 'home', 'stats', 'settings'];
+        const tabs = ['quiz', 'book', 'ncert', 'create', 'home', 'stats', 'coach', 'settings'];
         tabs.forEach(t => {
           const section = document.getElementById(`tab-${t}`);
           const deskBtn = document.getElementById(`desk-tab-${t}`);
@@ -2066,6 +2280,8 @@
           this.renderDraftQuestions();
         } else if (tabName === 'stats') {
           this.renderStats();
+        } else if (tabName === 'coach') {
+          this.generateAiCoach();
         }
 
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2189,6 +2405,17 @@
             const matchSubj = this.selectedSubject === 'All' || q.subject === this.selectedSubject;
             const matchDiff = this.selectedDifficulty === 'All' || q.difficulty === this.selectedDifficulty;
             return matchSubj && matchDiff;
+          });
+        }
+
+        if (this.adaptiveAI && !this.customActiveDeck) {
+          const report = this.getAiReport();
+          const weakSubjects = new Set([report.weakest?.subject]);
+          const missedIds = new Set(report.missed.map(q => q.id));
+          pool.sort((a, b) => {
+            const priorityA = (missedIds.has(a.id) ? 100 : 0) + (weakSubjects.has(a.subject) ? 30 : 0);
+            const priorityB = (missedIds.has(b.id) ? 100 : 0) + (weakSubjects.has(b.subject) ? 30 : 0);
+            return priorityB - priorityA;
           });
         }
 
