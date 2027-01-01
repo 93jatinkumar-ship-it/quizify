@@ -689,6 +689,36 @@
           <span class="block text-base font-extrabold text-white mt-3">Stats</span>
           <span class="block text-xs text-zinc-400 mt-1">Review accuracy, streaks, missed questions, and progress.</span>
         </button>
+        <button type="button" onclick="app.continueLearning()" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">▶</span>
+          <span class="block text-base font-extrabold text-white mt-3">Continue Learning</span>
+          <span class="block text-xs text-zinc-400 mt-1">Resume the quiz session or start a fresh shuffled set.</span>
+        </button>
+        <button type="button" onclick="app.retryMissedQuestions()" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">↻</span>
+          <span class="block text-base font-extrabold text-white mt-3">Revision Mode</span>
+          <span class="block text-xs text-zinc-400 mt-1">Practice your missed and incorrectly answered questions.</span>
+        </button>
+        <button type="button" onclick="app.switchTab('ncert')" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">N</span>
+          <span class="block text-base font-extrabold text-white mt-3">NCERT Library</span>
+          <span class="block text-xs text-zinc-400 mt-1">Open textbooks, chapters, PDFs, and saved notes.</span>
+        </button>
+        <button type="button" onclick="app.switchTab('create')" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">+</span>
+          <span class="block text-base font-extrabold text-white mt-3">Create Quiz</span>
+          <span class="block text-xs text-zinc-400 mt-1">Build, save, and share a custom quiz deck.</span>
+        </button>
+        <button type="button" onclick="app.shareQuizify()" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">↗</span>
+          <span class="block text-base font-extrabold text-white mt-3">Share App</span>
+          <span class="block text-xs text-zinc-400 mt-1">Share Quizify by link, message, or nearby app.</span>
+        </button>
+        <button type="button" onclick="app.switchTab('book')" class="app-shell-panel rounded-2xl border border-zinc-800 hover:border-red-600/70 p-5 text-left transition">
+          <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-zinc-800 text-zinc-200">B</span>
+          <span class="block text-base font-extrabold text-white mt-3">Question Book</span>
+          <span class="block text-xs text-zinc-400 mt-1">Search, review, and read explanations for every MCQ.</span>
+        </button>
       </div>
     </section>
 
@@ -2108,6 +2138,37 @@
         this.switchTab('quiz');
         this.rebuildSession(false);
         this.showToast(`Loaded ${missed.length} missed MCQ${missed.length === 1 ? '' : 's'} for retry.`);
+      },
+
+      continueLearning() {
+        this.switchTab('quiz');
+        if (!this.sessionQuestions.length) {
+          this.rebuildSession(true);
+          this.showToast('Started a fresh shuffled quiz.');
+        } else {
+          this.renderQuestion();
+          this.showToast('Your quiz session is ready.');
+        }
+      },
+
+      async shareQuizify() {
+        const shareData = {
+          title: 'Quizify',
+          text: 'Practice MCQs, use NCERT resources, and track your progress with Quizify.',
+          url: window.location.href
+        };
+        try {
+          if (navigator.share) {
+            await navigator.share(shareData);
+          } else if (navigator.clipboard) {
+            await navigator.clipboard.writeText(window.location.href);
+            this.showToast('Quizify link copied to clipboard.');
+          } else {
+            this.showToast('Sharing is not available in this browser.');
+          }
+        } catch (error) {
+          if (error.name !== 'AbortError') this.showToast('Could not share Quizify right now.');
+        }
       },
 
       renderFrontSubjectSections() {
