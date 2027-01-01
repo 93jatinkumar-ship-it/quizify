@@ -679,7 +679,7 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-        <button type="button" onclick="app.switchTab('coach')" class="app-shell-panel rounded-2xl border border-violet-700/70 hover:border-violet-400 p-5 text-left transition">
+        <button type="button" id="home-ai-coach-card" onclick="app.switchTab('coach')" class="app-shell-panel rounded-2xl border border-violet-700/70 hover:border-violet-400 p-5 text-left transition">
           <span class="inline-flex font-mono text-xs font-black px-2.5 py-1.5 rounded-lg bg-violet-600 text-white">AI</span>
           <span class="block text-base font-extrabold text-white mt-3">AI Study Coach</span>
           <span class="block text-xs text-zinc-400 mt-1">Get a personal study plan, weak-topic analysis, and adaptive practice.</span>
@@ -857,6 +857,18 @@
               <option value="classic">Classic Red</option>
               <option value="rainbow">Rainbow</option>
             </select>
+          </label>
+        </div>
+
+        <div class="border-t border-zinc-800 pt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">AI Features</h3>
+            <p class="text-xs text-zinc-400 mt-1">Enable the on-device coach, adaptive practice, and quiz hints.</p>
+          </div>
+          <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+            <span id="ai-enabled-label" class="text-xs font-bold text-zinc-300">AI On</span>
+            <input id="ai-enabled-toggle" type="checkbox" onchange="app.setAIEnabled(this.checked)" class="sr-only peer" />
+            <span class="relative w-12 h-7 rounded-full bg-zinc-800 peer-checked:bg-violet-600 after:absolute after:left-1 after:top-1 after:w-5 after:h-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"></span>
           </label>
         </div>
 
@@ -1540,6 +1552,7 @@
       theme: 'classic',
       preferredNcertClass: 'ALL',
       adaptiveAI: false,
+      aiEnabled: true,
       aiHintsUsed: 0,
       dailyGoal: 10,
       dailyActivity: {},
@@ -1548,6 +1561,7 @@
       init() {
         this.loadState();
         this.applyTheme();
+        this.applyAIState();
         const adaptiveToggle = document.getElementById('adaptive-ai-toggle');
         if (adaptiveToggle) adaptiveToggle.checked = this.adaptiveAI;
         this.loadNcertBooks();
@@ -1888,10 +1902,43 @@
       },
 
       toggleAdaptiveAI(enabled) {
+        if (!this.aiEnabled) {
+          this.adaptiveAI = false;
+          const toggle = document.getElementById('adaptive-ai-toggle');
+          if (toggle) toggle.checked = false;
+          this.showToast('Turn AI on in Settings to use adaptive practice.');
+          this.saveState();
+          return;
+        }
         this.adaptiveAI = Boolean(enabled);
         this.saveState();
         this.showToast(enabled ? 'Adaptive AI enabled — practice will prioritize weak areas.' : 'Adaptive AI disabled.');
         if (enabled) this.generateAiCoach();
+      },
+
+      setAIEnabled(enabled) {
+        this.aiEnabled = Boolean(enabled);
+        if (!this.aiEnabled) this.adaptiveAI = false;
+        this.applyAIState();
+        this.saveState();
+        this.showToast(this.aiEnabled ? 'AI features enabled.' : 'AI features disabled.');
+      },
+
+      applyAIState() {
+        const enabled = this.aiEnabled !== false;
+        const toggle = document.getElementById('ai-enabled-toggle');
+        const label = document.getElementById('ai-enabled-label');
+        const adaptiveToggle = document.getElementById('adaptive-ai-toggle');
+        const aiHint = document.getElementById('btn-ai-hint');
+        const coachCard = document.getElementById('home-ai-coach-card');
+        if (toggle) toggle.checked = enabled;
+        if (label) label.textContent = enabled ? 'AI On' : 'AI Off';
+        if (adaptiveToggle) {
+          adaptiveToggle.checked = enabled && this.adaptiveAI;
+          adaptiveToggle.disabled = !enabled;
+        }
+        if (aiHint) aiHint.classList.toggle('hidden', !enabled);
+        if (coachCard) coachCard.classList.toggle('hidden', !enabled);
       },
 
       getAiReport() {
@@ -1926,6 +1973,13 @@
       },
 
       generateAiCoach() {
+        if (!this.aiEnabled) {
+          const plan = document.getElementById('ai-coach-plan');
+          if (plan) plan.innerHTML = '<div class="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-zinc-400">AI features are off. Enable AI in Settings to use the study coach.</div>';
+          const summary = document.getElementById('ai-adaptive-summary');
+          if (summary) summary.textContent = 'AI features are currently disabled.';
+          return;
+        }
         const report = this.getAiReport();
         const plan = document.getElementById('ai-coach-plan');
         const summary = document.getElementById('ai-adaptive-summary');
@@ -1967,6 +2021,10 @@
       },
 
       startAiAdaptiveSession() {
+        if (!this.aiEnabled) {
+          this.showToast('Turn AI on in Settings to start adaptive practice.');
+          return;
+        }
         const report = this.getAiReport();
         this.customActiveDeck = null;
         this.adaptiveAI = true;
@@ -1981,6 +2039,10 @@
       },
 
       askAiCoach() {
+        if (!this.aiEnabled) {
+          this.showToast('Turn AI on in Settings to ask the coach.');
+          return;
+        }
         const input = document.getElementById('ai-coach-question');
         const output = document.getElementById('ai-coach-answer');
         if (!input || !output) return;
@@ -2014,6 +2076,10 @@
       },
 
       showAiHint() {
+        if (!this.aiEnabled) {
+          this.showToast('AI hints are off. Enable AI in Settings.');
+          return;
+        }
         const q = this.sessionQuestions[this.currentIndex];
         if (!q || this.progress.attempted[q.id]) return;
         this.aiHintsUsed = (this.aiHintsUsed || 0) + 1;
@@ -2200,6 +2266,7 @@
               this.theme = parsed.theme;
             }
             this.adaptiveAI = parsed.adaptiveAI === true;
+            this.aiEnabled = parsed.aiEnabled !== false;
             this.aiHintsUsed = Number(parsed.aiHintsUsed) || 0;
             this.dailyGoal = Math.max(5, Math.min(100, Number(parsed.dailyGoal) || 10));
             if (parsed.dailyActivity && typeof parsed.dailyActivity === 'object') {
@@ -2222,6 +2289,7 @@
             customDecks: this.customDecks,
             theme: this.theme,
             adaptiveAI: this.adaptiveAI,
+            aiEnabled: this.aiEnabled,
             aiHintsUsed: this.aiHintsUsed,
             dailyGoal: this.dailyGoal,
             dailyActivity: this.dailyActivity,
@@ -2349,7 +2417,8 @@
         } else if (tabName === 'stats') {
           this.renderStats();
         } else if (tabName === 'coach') {
-          this.generateAiCoach();
+          if (this.aiEnabled) this.generateAiCoach();
+          else this.switchTab('settings');
         } else if (tabName === 'home') {
           this.renderHomeOverview();
         }
@@ -2479,7 +2548,7 @@
           });
         }
 
-        if (this.adaptiveAI && !this.customActiveDeck) {
+        if (this.aiEnabled && this.adaptiveAI && !this.customActiveDeck) {
           const report = this.getAiReport();
           const weakSubjects = new Set([report.weakest?.subject]);
           const missedIds = new Set(report.missed.map(q => q.id));
@@ -3215,6 +3284,9 @@
 
         const insight = document.getElementById('home-ai-insight');
         if (insight) {
+          if (!this.aiEnabled) {
+            insight.innerHTML = '<p>AI features are off. Enable AI in Settings to receive personalized learning insights.</p>';
+          } else {
           const report = this.getAiReport();
           if (!report.overallAttempted) {
             insight.innerHTML = '<p>Complete a 10-question practice set to unlock your personalized subject and difficulty recommendations.</p>';
@@ -3223,6 +3295,7 @@
               <p><span class="font-black text-violet-300">Focus area:</span> ${this.escapeHtml(report.weakest.subject)} at ${report.weakest.accuracy}% accuracy.</p>
               <p class="mt-2"><span class="font-black text-emerald-300">Recommended level:</span> ${report.recommendedDifficulty} difficulty.</p>
               <p class="mt-2 text-zinc-400">${report.missed.length} missed questions are ready for retry.</p>`;
+          }
           }
         }
 
